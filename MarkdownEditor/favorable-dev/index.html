@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/styles.css">
+    <title>Markdown Editor</title>
+</head>
+<body>
+
+    <div class="markdown-container" id="markdownContainer">
+
+        <header>
+            <div class="list-format" id="listFormats">
+                <button type="button" class="vignette" id="formatVignette">Vignette</button>
+                <button type="button" class="numeration" id="formatNumeration">Numeration</button>
+                <button type="button" class="url" id="formatURL">URL</button>
+                <button type="button" class="code" id="formatCoding">Code</button>
+            </div>
+        </header>
+
+        <textarea name="" id="markdownInput" cols="30" rows="10"></textarea>
+
+        <div class="markdown-toolbar" id="toolbar">
+
+            <div class="formats-to-apply" id="formats">
+                <button type="button" class="heading-format format" hidden id="heading">H</button>
+                <button type="button" class="bolder-format format" id="bolder">B</button>
+                <button type="button" class="italic-format format" id="italic">I</button>
+                <button type="button" class="underline-format format" id="underline">U</button>
+            </div>
+
+            <!-- <button class="attach" id="attach">+</button> -->
+
+            <div class="more-options" id="moreOptionsAttach">
+                <button type="button" id="openFileuploader">Upload File</button>
+                <button type="button" id="cleanLocalStorage">Clean LocalStorage</button>
+                <input type="file" id="fileUploader" hidden accept="image/*, .md, .txt">
+            </div>
+
+        </div>
+
+        <button class="btn-enter" id="btnEnter">ctrl + enter</button>
+
+        <div class="more-options" id="moreOptionsEnter">
+            <button type="button" id="copyToClipboard">Copy to clipboard</button>
+            <p>Download <span>.md</span></p>
+        </div>
+    </div>
+
+    <div class="markdown-preview" id="markdownPreview" hidden></div> <!-- * PREVIEW RENDER -->
+
+    <script src="assets/scripts.js"></script>
+
+</body>
+</html>

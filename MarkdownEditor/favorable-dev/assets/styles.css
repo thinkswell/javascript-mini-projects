@@ -1,0 +1,58 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+
+}
+
+body {
+    font-family: sans-serif;
+}
+
+.markdown-container {
+    display: flex; flex-direction: column;
+    justify-content: center;
+    width: 50%; height: 100vh;
+    margin: 0 auto;
+}
+
+.markdown-container header {
+    display: flex; justify-content: space-between;
+}
+
+.markdown-toolbar {
+    display: flex;
+}
+
+.format, .attach {
+    padding: 4px 8px;
+}
+
+.markdown-preview {
+    margin: 0 auto;
+    max-width: 500px;
+}
+
+.markdown-preview a {
+    color: #0366d6; /* Azul clásico de GitHub */
+    text-decoration: underline;
+    font-weight: 600; /* Un poco más de grosor */
+}
+
+.markdown-preview a:hover {
+    color: #0056b3; /* Azul más oscuro al pasar el ratón */
+}
+
+.markdown-preview ul {
+    list-style-type: disc !important; /* Fuerza los puntitos */
+    padding-left: 30px !important;
+    margin: 10px 0;
+}
+
+.markdown-preview li {
+    display: list-item !important; /* Fuerza a que se comporten como items de lista */
+    margin-bottom: 5px;
+}
