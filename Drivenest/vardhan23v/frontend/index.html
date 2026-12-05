@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drive Nest - Premium Vehicle Rentals</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">🚗 Drive Nest</div>
+      <ul class="nav-links" id="auth-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="vehicles.html">Vehicles</a></li>
+        <li><a href="login.html">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-content">
+        <h1 class="animate-fadeInUp">Find Your Perfect Ride</h1>
+        <p class="animate-fadeInUp" style="animation-delay: 0.2s;">Premium vehicle rentals at your fingertips. Book, drive, and explore with confidence.</p>
+        <div class="animate-fadeInUp" style="animation-delay: 0.4s;">
+          <a href="vehicles.html" class="btn btn-primary" style="margin-right: 1rem;">Browse Vehicles</a>
+          <a href="#how-it-works" class="btn btn-secondary">Learn More</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vehicle Types Section -->
+  <section class="py-4" style="background: var(--bg-secondary);">
+    <div class="container">
+      <h2 class="text-center mb-3">Choose Your Vehicle Type</h2>
+      <div class="grid grid-4">
+        <div class="card">
+          <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">🚗</div>
+          <h3 class="text-center">Cars</h3>
+          <p class="text-center">Comfortable sedans for city drives</p>
+          <a href="vehicles.html?type=car" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Explore Cars</a>
+        </div>
+        <div class="card">
+          <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">🏍️</div>
+          <h3 class="text-center">Bikes</h3>
+          <p class="text-center">Two-wheelers for quick trips</p>
+          <a href="vehicles.html?type=bike" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Explore Bikes</a>
+        </div>
+        <div class="card">
+          <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">🚙</div>
+          <h3 class="text-center">SUVs</h3>
+          <p class="text-center">Spacious SUVs for adventures</p>
+          <a href="vehicles.html?type=suv" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Explore SUVs</a>
+        </div>
+        <div class="card">
+          <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">✨</div>
+          <h3 class="text-center">Luxury</h3>
+          <p class="text-center">Premium luxury vehicles</p>
+          <a href="vehicles.html?type=luxury" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Explore Luxury</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section id="how-it-works" class="py-4">
+    <div class="container">
+      <h2 class="text-center mb-3">How It Works</h2>
+      <div class="grid grid-3">
+        <div class="card glass text-center">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">🔍</div>
+          <h3>1. Browse & Select</h3>
+          <p>Choose from our wide range of vehicles that suit your needs</p>
+        </div>
+        <div class="card glass text-center">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">📅</div>
+          <h3>2. Book & Pay</h3>
+          <p>Select your dates and complete secure payment</p>
+        </div>
+        <div class="card glass text-center">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">🚗</div>
+          <h3>3. Drive Away</h3>
+          <p>Pick up your vehicle and enjoy your journey</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Vehicles Section -->
+  <section class="py-4" style="background: var(--bg-secondary);">
+    <div class="container">
+      <h2 class="text-center mb-3">Featured Vehicles</h2>
+      <div id="featured-vehicles" class="grid grid-3">
+        <!-- Vehicles will be loaded here -->
+      </div>
+      <div class="text-center mt-3">
+        <a href="vehicles.html" class="btn btn-primary">View All Vehicles</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="py-4" style="background: var(--gradient-primary); text-align: center;">
+    <div class="container">
+      <h2 style="color: white; margin-bottom: 1rem;">Ready to Hit the Road?</h2>
+      <p style="color: rgba(255,255,255,0.9); margin-bottom: 2rem; font-size: 1.25rem;">Join thousands of satisfied customers who trust Drive Nest</p>
+      <a href="vehicles.html" class="btn" style="background: white; color: var(--primary-dark);">Get Started Now</a>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer style="background: var(--bg-secondary); padding: 2rem 0; text-align: center; color: var(--text-muted);">
+    <div class="container">
+      <p>&copy; 2026 Drive Nest. All rights reserved.</p>
+      <p style="margin-top: 0.5rem;">Premium Vehicle Rental Platform</p>
+    </div>
+  </footer>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    // Load featured vehicles
+    async function loadFeaturedVehicles() {
+      try {
+        showLoading('featured-vehicles');
+        const response = await api.getVehicles();
+        
+        if (response.success && response.data.length > 0) {
+          const vehicles = response.data.slice(0, 6); // Show first 6
+          const html = vehicles.map(vehicle => `
+            <div class="card vehicle-card">
+              <img src="${vehicle.image_url}" alt="${vehicle.name}" class="vehicle-image" onerror="this.src='https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800'">
+              <div class="vehicle-info">
+                <h3>${vehicle.name}</h3>
+                <p>${vehicle.brand} ${vehicle.model} (${vehicle.year})</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                  <span class="vehicle-price">${formatCurrency(vehicle.price_per_day)}/day</span>
+                  <span class="badge">${vehicle.type.toUpperCase()}</span>
+                </div>
+                <a href="vehicle-details.html?id=${vehicle.id}" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">View Details</a>
+              </div>
+            </div>
+          `).join('');
+          
+          document.getElementById('featured-vehicles').innerHTML = html;
+          initScrollAnimations();
+        } else {
+          document.getElementById('featured-vehicles').innerHTML = '<p class="text-center">No vehicles available at the moment.</p>';
+        }
+      } catch (error) {
+        showError('Failed to load vehicles', 'featured-vehicles');
+      }
+    }
+
+    // Load on page load
+    document.addEventListener('DOMContentLoaded', loadFeaturedVehicles);
+  </script>
+</body>
+</html>

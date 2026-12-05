@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Drive Nest</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🚗 Drive Nest</div>
+            <ul class="nav-links" id="auth-links"></ul>
+        </div>
+    </nav>
+
+    <!-- Dashboard Section -->
+    <section style="padding-top: 120px; padding-bottom: 3rem;">
+        <div class="container">
+            <h1 class="mb-3">My Dashboard</h1>
+
+            <!-- User Info -->
+            <div class="card glass mb-3">
+                <h3>Profile Information</h3>
+                <div id="profile-info" style="margin-top: 1rem;">
+                    <!-- Profile will be loaded here -->
+                </div>
+            </div>
+
+            <!-- Bookings -->
+            <div class="card">
+                <h3>My Bookings</h3>
+                <div id="bookings-container" style="margin-top: 1rem;">
+                    <!-- Bookings will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        requireAuth();
+
+        // Load profile
+        async function loadProfile() {
+            try {
+                const response = await api.getProfile();
+
+                if (response.success && response.data) {
+                    const user = response.data;
+                    document.getElementById('profile-info').innerHTML = `
+            <div class="grid grid-2">
+              <div>
+                <p style="color: var(--text-muted); margin-bottom: 0.25rem;">Name</p>
+                <p style="font-weight: 600;">${user.full_name}</p>
+              </div>
+              <div>
+                <p style="color: var(--text-muted); margin-bottom: 0.25rem;">Email</p>
+                <p style="font-weight: 600;">${user.email}</p>
+              </div>
+              <div>
+                <p style="color: var(--text-muted); margin-bottom: 0.25rem;">Phone</p>
+                <p style="font-weight: 600;">${user.phone || 'Not provided'}</p>
+              </div>
+              <div>
+                <p style="color: var(--text-muted); margin-bottom: 0.25rem;">Role</p>
+                <p style="font-weight: 600;">${user.role.toUpperCase()}</p>
+              </div>
+            </div>
+          `;
+                }
+            } catch (error) {
+                console.error('Failed to load profile:', error);
+            }
+        }
+
+        // Load bookings
+        async function loadBookings() {
+            try {
+                showLoading('bookings-container');
+                const user = getCurrentUser();
+                const response = await api.getUserBookings(user.id);
+
+                if (response.success && response.data.length > 0) {
+                    const bookings = response.data;
+                    const html = bookings.map(booking => {
+                        const statusColor = {
+                            'pending': 'orange',
+                            'confirmed': 'var(--accent-color)',
+                            'cancelled': 'red',
+                            'completed': 'gray'
+                        }[booking.status] || 'gray';
+
+                        return `
+              <div class="card" style="margin-bottom: 1rem;">
+                <div class="grid grid-2">
+                  <div>
+                    <img src="${booking.image_url}" alt="${booking.vehicle_name}" 
+                         style="width: 100%; height: 150px; object-fit: cover; border-radius: var(--radius-md);"
+                         onerror="this.src='https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800'">
+                  </div>
+                  <div>
+                    <h4>${booking.vehicle_name}</h4>
+                    <p style="color: var(--text-muted);">${booking.brand} ${booking.model}</p>
+                    <p style="margin-top: 0.5rem;">
+                      <strong>Dates:</strong> ${formatDate(booking.start_date)} - ${formatDate(booking.end_date)}
+                    </p>
+                    <p><strong>Total:</strong> ${formatCurrency(booking.total_price)}</p>
+                    <p style="margin-top: 0.5rem;">
+                      <span style="color: ${statusColor}; font-weight: 600;">
+                        ${booking.status.toUpperCase()}
+                      </span>
+                    </p>
+                    ${booking.status === 'pending' || booking.status === 'confirmed' ? `
+                      <button onclick="cancelBooking(${booking.id})" class="btn btn-secondary" style="margin-top: 0.5rem; padding: 0.5rem 1rem;">
+                        Cancel Booking
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+                    }).join('');
+
+                    document.getElementById('bookings-container').innerHTML = html;
+                } else {
+                    document.getElementById('bookings-container').innerHTML = `
+            <div class="text-center" style="padding: 2rem;">
+              <p style="color: var(--text-muted);">No bookings yet</p>
+              <a href="vehicles.html" class="btn btn-primary" style="margin-top: 1rem;">Browse Vehicles</a>
+            </div>
+          `;
+                }
+            } catch (error) {
+                showError('Failed to load bookings', 'bookings-container');
+            }
+        }
+
+        // Cancel booking
+        async function cancelBooking(bookingId) {
+            if (!confirm('Are you sure you want to cancel this booking?')) {
+                return;
+            }
+
+            try {
+                const response = await api.cancelBooking(bookingId);
+
+                if (response.success) {
+                    alert('Booking cancelled successfully');
+                    loadBookings(); // Reload bookings
+                }
+            } catch (error) {
+                alert(error.message || 'Failed to cancel booking');
+            }
+        }
+
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadProfile();
+            loadBookings();
+        });
+    </script>
+</body>
+
+</html>

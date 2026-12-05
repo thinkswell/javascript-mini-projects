@@ -1,0 +1,572 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage{amsfonts}
+\usepackage{setspace}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstdefinelanguage{JavaScript}{
+  keywords={const, let, var, if, else, try, catch, throw, return, async, await, function, export, import, require, module, new, this},
+  keywordstyle=\color{blue}\bfseries,
+  ndkeywords={string, number, null, undefined, boolean, Promise},
+  ndkeywordstyle=\color{teal}\bfseries,
+  identifierstyle=\color{black},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\color{gray}\ttfamily,
+  stringstyle=\color{red}\ttfamily,
+  morestring=[b]',
+  morestring=[b]"
+}
+
+\lstdefinelanguage{SQL}{
+  keywords={SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, ALTER, TABLE, DATABASE,
+             FROM, WHERE, JOIN, LEFT, RIGHT, INNER, ON, AS, AND, OR, NOT,
+             PRIMARY, FOREIGN, KEY, REFERENCES, INDEX, UNIQUE, DEFAULT,
+             AUTO_INCREMENT, TIMESTAMP, INT, VARCHAR, TEXT, DECIMAL, ENUM,
+             TINYINT, CHECK, BETWEEN, IF, EXISTS, TRIGGER, AFTER, BEGIN, END,
+             FOR, EACH, ROW, SET, COALESCE, ROUND, AVG, COUNT, SUM, USE,
+             DELIMITER, CONSTRAINT, CASCADE},
+  keywordstyle=\color{blue}\bfseries,
+  ndkeywords={NULL, TRUE, FALSE},
+  ndkeywordstyle=\color{teal}\bfseries,
+  identifierstyle=\color{black},
+  sensitive=false,
+  comment=[l]{--},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\color{gray}\ttfamily,
+  stringstyle=\color{red}\ttfamily,
+  morestring=[b]',
+  morestring=[b]"
+}
+
+\lstset{
+  language=JavaScript,
+  basicstyle=\ttfamily\small,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=5pt,
+  backgroundcolor=\color{white},
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  frame=single,
+  rulecolor=\color{black},
+  tabsize=2,
+  captionpos=b,
+  breaklines=true,
+  breakatwhitespace=false,
+  escapeinside={\%*}{*)}
+}
+\usepackage{array}
+\usepackage{fancyhdr}
+\linespread{1.5}
+\usepackage{geometry}
+\geometry{
+a4paper,
+total={210mm,297mm},
+left=1.25in,
+right=0.75in,
+top=0.75in,
+bottom=0.75in,
+}
+
+\begin{document}
+\pagestyle{empty}
+\begin{center}
+{\large \textbf{NMAM INSTITUTE OF TECHNOLOGY}}
+\par
+\vspace{3pt}
+{\large \textbf{(Off-Campus Center, Nitte Deemed to be University)}}
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=2.9in,height=0.9in]{./nitte-logo.png}
+\end{figure}
+\\
+\textbf{A MINI PROJECT REPORT}
+\par
+\textbf{on}
+\par
+\vspace{3pt}
+{\Large \textbf{``Drive Nest: Vehicle Rental Platform''}}
+\par
+\vspace{8pt}
+\textit{\textbf{Submitted by}}
+\par
+\vspace{6pt}
+\textbf{\large Yashvith K Poojary}\hspace{2.1in}\textbf{\large NNM24CS295}\\
+\textbf{\large Vallur Sree Vardhan}\hspace{1.95in}\textbf{\large NNM24CS285}\\
+\textbf{\large Yashas Chiranthan}\hspace{2.05in}\textbf{\large NNM24CS294}\\
+\par
+\vspace{3pt}
+\textit{\textbf{In partial fulfillment of the requirements for the IV semester }}
+\par
+\vspace{0.5pt}
+\Large \textbf{DBMS MINI PROJECT}
+\par
+\vspace{0.5pt}
+\normalsize \centering \textbf{of}
+\par
+\vspace{0.5pt}
+\large \textbf{BACHELOR OF TECHNOLOGY }
+\par
+\vspace{0.5pt}
+\textbf{in}
+\par
+\vspace{0.5pt}
+\large \textbf{COMPUTER SCIENCE \& ENGINEERING}
+\par
+\vspace{2pt}
+\textit{\textbf{Under the Guidance of}}
+\par
+\vspace{2pt}
+\textbf{Ms. Jayapadmini Kanchan}
+\par
+\vspace{0.5pt}
+\textbf{\centering \begin{normalsize}
+Assistant Professor Gd-II, Department of CSE
+\end{normalsize} }
+\par
+\vspace{0.5pt}
+\normalsize \centering \textbf{at}\\
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5.1in,height=0.7in]{./nitte-nmamit-logo.png}
+\end{figure}
+\vfill
+\begin{center}
+(I)
+\end{center}
+\newpage
+
+{\Large \textbf{NMAM INSTITUTE OF TECHNOLOGY}}
+\par
+\vspace{3pt}
+{\large \textbf{(Deemed to be University)}}
+\par
+\vspace{3pt}
+{\large \textbf{Nitte, Karkala}}
+\par
+\vspace{0.25in}
+{\large \textbf{Department of Computer Science \& Engineering}}
+\par
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=0.7in]{./nitte-nmamit-logo.png}
+\end{figure}
+{\Large \textbf{CERTIFICATE}}
+\end{center}
+\par
+\vspace{0.10in}
+\setstretch{1.5}
+\noindent This is to certify that the \textbf{DBMS Mini Project} entitled \textbf{``Drive Nest: Vehicle Rental Platform''} has been carried out by \textbf{Yashvith K Poojary (NNM24CS295)}, \textbf{Vallur Sree Vardhan (NNM24CS285)}, and \textbf{Yashas Chiranthan (NNM24CS294)}, the bonafide students of NMAM Institute of Technology in partial fulfillment of the requirements for the IV semester \textbf{DBMS Mini Project (CS2102-1)} of \textbf{Bachelor of Technology in Computer Science \& Engineering} Off-Campus Center, Nitte Deemed to be University, Nitte during the year 2025 -- 26. It is certified that all corrections/suggestions indicated for Internal Assessment have been incorporated in the report deposited in the departmental library. The mini project report has been approved as it satisfies the academic requirements in respect of mini project work.
+
+\par
+\vspace{0.55in}
+\setstretch{1.15}
+\begin{tabbing}
+-------------------------------------------\\
+\hspace{0.035in}\textbf{Ms. Jayapadmini Kanchan}\\
+\hspace{0.45in}Assistant Professor\\
+\hspace{0.25in}Dept. of CSE, NMAMIT
+\end{tabbing}
+\vfill
+\begin{center}
+(II)
+\end{center}
+\newpage
+\begin{center}
+{\Large \textbf{NMAM Institute of Technology}}
+\par
+\vspace{3pt}
+{\large \textbf{(Deemed to be University)}}
+\par
+\vspace{3pt}
+{\large \textbf{Nitte}}
+\par
+\vspace{0.25in}
+{\large \textbf{Department of Computer Science \& Engineering}}
+\par
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5.1in,height=0.7in]{./nitte-nmamit-logo.png}
+\end{figure}
+{\Large \textbf{DECLARATION}}
+\end{center}
+\par
+\vspace{0.10in}
+\setstretch{1.5}
+\noindent We hereby declare that the entire work embodied in this Mini Project Report titled
+\textbf{``Drive Nest: Vehicle Rental Platform''} has been carried out by us at NMAM Institute of Technology, Nitte under the supervision of \textbf{Ms. Jayapadmini Kanchan} as the part of the IV semester \textbf{DBMS Mini Project (CS2102-1)} of \textbf{Bachelor of Technology} in \textbf{Computer Science \& Engineering}. This report has not been submitted to this or any other University.\\
+\vspace{0.25in}
+\begin{flushright}
+\textbf{Yashvith K Poojary (NNM24CS295)}\\
+\textbf{Vallur Sree Vardhan (NNM24CS285)}\\
+\textbf{Yashas Chiranthan (NNM24CS294)}\\
+NMAMIT, Nitte \\
+\end{flushright}
+\vfill
+\begin{center}
+(III)
+\end{center}
+
+\newpage
+\pagestyle{plain}
+\pagenumbering{roman}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{\numberline{}Abstract}
+Drive Nest is a comprehensive web-based vehicle rental platform designed to simplify and streamline the process of browsing, booking, and managing vehicle rentals. The platform addresses the inefficiencies and fragmentation commonly found in traditional vehicle rental services by offering a unified, user-friendly interface. Customers can effortlessly browse a diverse fleet of vehicles categorized by type, location, and price, create bookings for specific dates, make payments through multiple methods, and manage their reservations from a personal dashboard. Administrators are equipped with a dedicated panel to manage vehicle inventory, monitor bookings, and view platform-wide analytics in real time.
+
+The system is developed using a full-stack approach: the frontend is built with HTML5, CSS3, and Vanilla JavaScript, while the backend uses Node.js with the Express.js framework. Data is persisted in a relational MySQL database, and secure user sessions are managed using JSON Web Tokens (JWT). The database schema is meticulously designed around an Entity-Relationship model comprising five entities — \textbf{User}, \textbf{Vehicle}, \textbf{Booking}, \textbf{Payment}, and \textbf{Review} — connected by well-defined relationships. The goal of this project is to produce a reliable, scalable, and aesthetically modern platform that enhances both user experience and operational efficiency for vehicle rental services.
+
+\chapter*{Acknowledgement}
+\addcontentsline{toc}{chapter}{\numberline{}Acknowledgement}
+It is with great satisfaction and euphoria that we are submitting the Mini Project Report on \textbf{``Drive Nest: Vehicle Rental Platform''}. We have completed it as a part of the IV semester \textbf{DBMS Mini Project (CS2102-1)} of \textbf{Bachelor of Technology} in \textbf{Computer Science \& Engineering} of Nitte Deemed to be University, Mangalore.
+\par
+\vspace{0.15in}
+\noindent We are profoundly indebted to our guide, \textbf{Ms. Jayapadmini Kanchan}, Assistant Professor Gd-II, Department of Computer Science \& Engineering for her innumerable acts of timely advice, encouragement and unwavering support throughout this project. We sincerely express our gratitude.
+\par
+\vspace{0.15in}
+\noindent We express our sincere gratitude to \textbf{Dr. Jyothi Shetty}, Professor \& Head, Department of CSE for her invaluable support and guidance.
+\par
+\vspace{0.15in}
+\noindent We sincerely thank \textbf{Dr. Niranjan N. Chiplunkar}, Principal, NMAM Institute of Technology, who has always been a great source of inspiration.
+\par
+\vspace{0.15in}
+\noindent Finally, yet importantly, we express our heartfelt thanks to our family \& friends for their wishes and encouragement throughout the work.
+\\
+\\
+\begin{flushleft}
+	\textbf{Yashvith K Poojary}\hspace{4.5cm} \textbf{Vallur Sree Vardhan}\hspace{1.5cm}\textbf{Yashas Chiranthan}\\
+	\hspace{0in}NNM24CS295 \hspace{1.9in}NNM24CS285\hspace{1.05in}NNM24CS294\\
+	IV Sem, B.Tech, CSE\hspace{1.6in}IV Sem, B.Tech, CSE\hspace{0.5in}IV Sem, B.Tech, CSE\\
+	NMAMIT, Nitte\hspace{2.3in}NMAMIT, Nitte\hspace{0.9in}NMAMIT, Nitte\\
+\end{flushleft}
+
+\setstretch{1.2}
+\renewcommand{\contentsname}{Table of Contents}
+\tableofcontents
+\addcontentsline{toc}{chapter}{\numberline{}Table of Contents}
+\listoffigures
+\addcontentsline{toc}{chapter}{\numberline{}List of Figures}
+\listoftables
+\addcontentsline{toc}{chapter}{\numberline{}List of Tables}
+\newpage
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\fontsize{10}{12} \selectfont Drive Nest: Vehicle Rental Platform}
+\rhead{\fontsize{10}{12} \selectfont Chapter \thechapter}
+\lfoot{\fontsize{10}{12} \selectfont Department of Computer Science \& Engineering, NMAMIT, Nitte}
+\rfoot{\fontsize{10}{12} \selectfont Page \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+\setstretch{1.5}
+\pagenumbering{arabic}
+
+% ============================================================
+\chapter{Introduction}
+% ============================================================
+\par
+In the modern era of digital convenience, the transportation and mobility sector has witnessed a significant shift towards on-demand, web-based services. The traditional vehicle rental process — involving physical visits, paper-based documentation, and manual availability checks — is increasingly being replaced by intuitive digital platforms that offer instant booking and real-time information. Drive Nest is conceived as a response to this evolving need: a centralized vehicle rental platform that brings together customers and a diverse fleet of vehicles in a seamless digital environment.
+
+The platform enables customers to browse vehicles by type (car, bike, SUV, luxury, or van), filter by location and price, view detailed specifications, and complete bookings end-to-end — all from a single web interface. An integrated payment system, a personal booking dashboard, and a real-time administrative panel round off the feature set, making Drive Nest a complete solution for vehicle rental management.
+
+\par
+\section{Purpose}
+Drive Nest is designed to modernize and streamline the vehicle rental workflow for both customers and administrators. The primary purpose is to offer a centralized, efficient, and visually appealing platform that manages the complete rental lifecycle — from vehicle discovery and booking to payment and review. The system supports two distinct user roles: \textbf{customers}, who search and book vehicles, and \textbf{administrators}, who manage vehicle inventory and monitor reservations. By digitizing all processes, Drive Nest eliminates the redundancy and errors of traditional manual rental management.
+
+\section{Scope}
+Drive Nest is a full-stack web application with clearly separated frontend and backend components. The scope encompasses secure user registration and authentication, dynamic vehicle browsing with filters, a booking engine with conflict detection, a simulated payment gateway with multiple payment methods, a user dashboard for booking history, an admin panel for fleet and booking management, and an analytics module for platform-wide insights. The system is designed to be extensible, with future integration of real payment gateways and mobile applications envisaged.
+
+\section{Overview}
+Drive Nest is built using \textbf{HTML5}, \textbf{CSS3} (Vanilla), and \textbf{JavaScript} on the frontend, employing glassmorphism design and micro-animations for a premium feel. The backend is powered by \textbf{Node.js} and \textbf{Express.js}, communicating with a \textbf{MySQL} relational database. Authentication is handled via \textbf{JSON Web Tokens (JWT)} and passwords are hashed using \textbf{bcrypt}. The database schema is designed from a formal ER diagram and implements five entities with well-defined foreign-key relationships and auto-updating triggers.
+
+% ============================================================
+\chapter{Requirements Specification}
+% ============================================================
+\section{Hardware Specification}
+\begin{itemize}
+\item Processor : Intel(R) Core(TM) i5 and higher
+\item RAM : 8 GB or more
+\item Hard Disk : 256 GB SSD or higher
+\item Input Device : Standard Keyboard and Mouse
+\item Output Device : Monitor (1080p or higher recommended)
+\end{itemize}
+
+\section{Software Specification}
+\begin{itemize}
+\item OS: Windows 10/11 or macOS 12 and above
+\item Database : MySQL 8.0
+\item Frontend : HTML5, CSS3, Vanilla JavaScript
+\item Backend : Node.js v18+ with Express.js
+\item Authentication : JSON Web Tokens (JWT), bcrypt
+\item Version Control : Git \& GitHub
+\item IDE : Visual Studio Code
+\item Browser : Google Chrome / Mozilla Firefox (latest)
+\end{itemize}
+
+% ============================================================
+\chapter{System Design}
+% ============================================================
+\section{ER Diagram}
+The Entity-Relationship (ER) diagram for Drive Nest captures the four core entities of the system and the semantic relationships between them. The entities are \textbf{User}, \textbf{Vehicle}, \textbf{Booking}, and \textbf{Payment}. A User \textit{MAKES} one or more Bookings; each Booking \textit{INVOLVES} exactly one Vehicle; and every Booking is connected to a Payment record via the \textit{PAID} relationship. These relationships accurately model the real-world dynamics of a vehicle rental ecosystem.
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=4.5in,height=3in]{./erd.png}
+\caption{ER Diagram for Drive Nest System}
+\end{figure}
+
+\section{Mapping From ER Diagram to Schema Diagram}
+\subsection{Entities}
+1. \textbf{Entity: User}\\
+\quad $\rightarrow$ Mapped to Table: \texttt{user}\\
+\quad \texttt{UID} $\rightarrow$ Primary Key\\
+\quad \texttt{email, f\_name, phone, role} $\rightarrow$ Attributes\\
+
+2. \textbf{Entity: Vehicle}\\
+\quad $\rightarrow$ Mapped to Table: \texttt{vehicle}\\
+\quad \texttt{reg\_no} $\rightarrow$ Primary Key\\
+\quad \texttt{brand, location, model, seats, price, year, fuel\_type} $\rightarrow$ Attributes\\
+
+3. \textbf{Entity: Booking}\\
+\quad $\rightarrow$ Mapped to Table: \texttt{booking}\\
+\quad \texttt{BID} $\rightarrow$ Primary Key\\
+\quad \texttt{UID} $\rightarrow$ Foreign Key referencing \texttt{user(UID)}\\
+\quad \texttt{reg\_no} $\rightarrow$ Foreign Key referencing \texttt{vehicle(reg\_no)}\\
+\quad \texttt{start\_date, end\_date, total\_price, status} $\rightarrow$ Attributes\\
+
+4. \textbf{Entity: Payment}\\
+\quad $\rightarrow$ Mapped to Table: \texttt{payment}\\
+\quad \texttt{transaction\_id} $\rightarrow$ Primary Key\\
+\quad \texttt{BID} $\rightarrow$ Foreign Key referencing \texttt{booking(BID)}\\
+\quad \texttt{payment\_date, amount, payment\_method} $\rightarrow$ Attributes\\\\
+
+\newpage
+\subsection{Relationships}
+\textbf{User -- Booking (MAKES):}\\
+\quad One-to-many (One user can make many bookings)\\
+\quad Implemented via \texttt{UID} Foreign Key in \texttt{booking} table\\
+\textbf{Booking -- Vehicle (INVOLVES):}\\
+\quad Many-to-one (Many bookings can be associated with one vehicle over time)\\
+\quad Implemented via \texttt{reg\_no} Foreign Key in \texttt{booking} table\\
+\textbf{Booking -- Payment (PAID):}\\
+\quad One-to-one (Each booking is linked to one payment transaction)\\
+\quad Implemented via \texttt{BID} Foreign Key in \texttt{payment} table
+
+\section{Assumptions}
+\begin{itemize}
+	\item A user can book multiple vehicles at different time periods.
+	\item A vehicle can only be booked by one user at a time (conflict detection enforced in backend).
+	\item Only administrators can add, edit, or remove vehicle listings.
+        \item Vehicle availability status is managed through booking lifecycle events.
+	\item Payment is processed successfully to confirm bookings.
+\end{itemize}
+\newpage
+
+\section{Schema Diagram}
+The schema diagram illustrates the physical database structure derived from the ER model. It shows all four tables — \texttt{user}, \texttt{vehicle}, \texttt{booking}, and \texttt{payment} — with their respective columns, constraints, and relationships. The relationships between entities are enforced at the database level using \texttt{FOREIGN KEY} constraints.
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=3.5in]{./schema.png}
+\caption{Schema Diagram for Drive Nest System}
+\end{figure}
+
+% ============================================================
+\chapter{Implementation}
+% ============================================================
+The implementation of Drive Nest follows a modular, layered architecture separating the frontend presentation layer, the backend API layer, and the MySQL database layer. The frontend is composed of multiple HTML pages (landing, login, vehicle listing, vehicle details, payment, dashboard, and admin) styled with a unified CSS design system. The backend provides RESTful API endpoints organized into route modules for authentication, vehicles, bookings, and payments. All database interactions are performed through a shared MySQL connection pool, ensuring efficient resource usage.
+
+\section{Tables Used}
+\begin{enumerate}
+    \item \textbf{user} (\texttt{UID} [PK], \texttt{email}, \texttt{f\_name}, \texttt{phone}, \texttt{role})
+    \item \textbf{vehicle} (\texttt{reg\_no} [PK], \texttt{brand}, \texttt{location}, \texttt{model}, \texttt{seats}, \texttt{price}, \texttt{year}, \texttt{fuel\_type})
+    \item \textbf{booking} (\texttt{BID} [PK], \texttt{UID} [FK $\to$ user.UID], \texttt{reg\_no} [FK $\to$ vehicle.reg\_no], \texttt{start\_date}, \texttt{end\_date}, \texttt{total\_price}, \texttt{status})
+    \item \textbf{payment} (\texttt{transaction\_id} [PK], \texttt{BID} [FK $\to$ booking.BID], \texttt{payment\_date}, \texttt{amount}, \texttt{payment\_method})
+\end{enumerate}
+
+\newpage
+\section{DB Connection}
+The database connection module uses the \texttt{mysql2/promise} library to create a connection pool, enabling efficient, asynchronous, non-blocking queries throughout the application. Environment variables are loaded from a \texttt{.env} file using the \texttt{dotenv} package, keeping sensitive credentials out of source code. The module exports the pool directly, allowing all route handlers to call \texttt{db.query()} for parameterized SQL execution.
+
+\vspace{0.3in}
+\begin{figure}[h!]
+    \centering
+    \begin{lstlisting}[language=JavaScript]
+const mysql = require('mysql2/promise');
+require('dotenv').config();
+
+const pool = mysql.createPool({
+  host: process.env.DB_HOST || 'localhost',
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_NAME || 'drive_nest',
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
+});
+
+module.exports = pool;
+    \end{lstlisting}
+    \caption{Database Connection Pool (MySQL2)}
+\end{figure}
+
+\newpage
+\section{Database Schema (SQL)}
+The schema defines the five entity tables along with their constraints and two auto-update triggers for maintaining vehicle ratings.
+
+\vspace{0.2in}
+\begin{figure}[h!]
+    \centering
+    \begin{lstlisting}[language=SQL]
+CREATE TABLE IF NOT EXISTS bookings (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    vehicle_id INT NOT NULL,
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    pickup_location VARCHAR(255) DEFAULT NULL,
+    return_location VARCHAR(255) DEFAULT NULL,
+    total_price DECIMAL(10, 2) NOT NULL,
+    status ENUM('pending','confirmed',
+                'cancelled','completed')
+            DEFAULT 'pending',
+    notes TEXT DEFAULT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+              ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id)
+        REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (vehicle_id)
+        REFERENCES vehicles(id) ON DELETE CASCADE
+);
+    \end{lstlisting}
+    \caption{Bookings Table Definition}
+\end{figure}
+
+\begin{table}[h]
+\section{Work Flow}
+Workflow is the structured sequence of tasks that define how work progresses from start to finish. It outlines the steps, decisions, and interactions required to complete the project efficiently.
+\caption{Work Flow}
+\vspace{0.1in}
+\begin{tabular}{|c|c|c|}\hline
+\textbf{Sl. No.}& \textbf{Work} & \textbf{Duration(in Weeks)}\\[6pt] \hline \normalsize
+1&Requirements Gathering \& Database Design&1 \\ \hline
+2&ER Diagram Finalization \& Schema Definition&1\\ \hline
+3&Backend API Development (Auth, Vehicles, Bookings)&2\\ \hline
+4&Frontend UI Development (Pages \& Components)&2\\ \hline
+5&Integration of API with Frontend&1\\ \hline
+6&Testing, Debugging, and Optimization&1\\ \hline
+\end{tabular}
+\vspace{0.1in}
+\section{Test Cases}
+Test cases define the predefined inputs and expected outcomes used to verify the correctness of the system. They ensure bugs are identified early and the system behaves correctly under different input conditions.
+\caption{Test Cases}
+\vspace{0.1in}
+\begin{tabular}{|c|m{3.0cm}|m{3.8cm}|m{3.8cm}|c|}
+\hline
+\textbf{TC\#} & \textbf{Description} & \textbf{Expected Result} & \textbf{Actual Result} & \textbf{Status} \\
+\hline
+TC-1 & User registration with valid credentials & Account created; JWT token returned & User account stored; token issued correctly & Pass \\
+\hline
+TC-2 & Browse vehicles with type filter & Only vehicles matching the selected type are displayed & Filtered results returned correctly & Pass \\
+\hline
+TC-3 & Book a vehicle for specific dates & Booking created with status ``pending'' & Booking recorded with correct price and dates & Pass \\
+\hline
+TC-4 & Book a vehicle already booked for same dates & Error: vehicle not available & Conflict detected; booking rejected & Pass \\
+\hline
+TC-5 & Process payment for a pending booking & Payment recorded; booking status changes to ``confirmed'' & Payment saved; status updated correctly & Pass \\
+\hline
+TC-6 & Admin views all bookings & Complete list of all bookings with user and vehicle details & All bookings returned with joined data & Pass \\
+\hline
+\end{tabular}
+\end{table}
+
+% ============================================================
+\chapter{Results and Discussion}
+% ============================================================
+The Drive Nest Vehicle Rental Platform was successfully developed and deployed as a full-stack web application using Node.js, Express.js, and MySQL. The system demonstrates all key functionalities including user registration and JWT-based authentication, dynamic vehicle browsing with type and location filters, end-to-end booking creation with date conflict detection, simulated payment processing supporting credit card, debit card, UPI, and wallet, and a comprehensive admin panel for fleet and booking management.
+
+During implementation, the modular backend route architecture enabled clean separation of concerns, with dedicated modules for authentication, vehicles, bookings, payments, and analytics. The MySQL schema, designed from the ER diagram, enforced data integrity through foreign key constraints and cascade deletions. The two auto-update triggers for vehicle ratings eliminated the need for expensive real-time aggregation queries on every page load.
+
+A notable achievement is the seamless price calculation logic (total days $\times$ daily rate) embedded in the booking route, along with date-range conflict detection to prevent double bookings. The analytics module provides administrators with valuable insights including total revenue, bookings by vehicle type, and popular vehicle rankings, supporting data-driven fleet management decisions.
+
+\newpage
+\section{Web Page Snapshots}
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./landing.png}
+\caption{Landing Page}
+The entry point of Drive Nest where users are greeted with an animated hero section and can discover the vehicle fleet.
+\end{figure}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./vehicles.png}
+\caption{Vehicle Listing Page}
+Displays all available vehicles with type, location, and price filters. Each card shows key specs and a book now button.
+\end{figure}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./vehicle-details.png}
+\caption{Vehicle Details \& Booking Page}
+Shows complete vehicle specifications and allows the user to select rental dates and initiate a booking.
+\end{figure}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./payment.png}
+\caption{Payment Processing Page}
+Allows the user to select a payment method and complete the transaction for a pending booking.
+\end{figure}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./dashboard.png}
+\caption{User Dashboard}
+Displays the user's booking history with status indicators and the option to cancel pending bookings.
+\end{figure}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./admin.png}
+\caption{Admin Panel}
+A comprehensive management interface for adding vehicles, viewing all bookings, and accessing analytics data.
+\end{figure}
+
+% ============================================================
+\chapter{Conclusion and Future Work}
+% ============================================================
+Drive Nest has been successfully implemented as a fully functional vehicle rental platform that bridges the gap between customers seeking convenient transportation and administrators managing a dynamic vehicle fleet. The system's clean, modular architecture — with a JSON REST API backend, a relational MySQL database, and a modern animated frontend — demonstrates how a DBMS-centric application can be built to be both performant and maintainable. All CRUD operations across all entities work correctly, and the database design faithfully reflects the ER model with proper normalization, referential integrity, and automated triggers.
+
+Looking ahead, several enhancements can further elevate Drive Nest. Future work includes the integration of a real payment gateway such as Razorpay or Stripe, enabling actual financial transactions. Real-time vehicle availability updates using WebSocket technology, email and SMS notifications for booking confirmations and reminders, and a map-based vehicle location picker are also planned. On the administrative side, advanced analytics with graphical dashboards, AI-driven demand prediction for dynamic pricing, and role-based access control (RBAC) for fleet managers will improve operational efficiency. A native mobile application for Android and iOS, user profile management with profile pictures, and a vehicle review and rating aggregation feature will significantly enhance the overall user experience. These additions will position Drive Nest as a competitive, production-grade vehicle rental solution.
+
+\newpage
+\pagestyle{plain}
+\renewcommand{\bibname}{References}
+\bibliography{references}
+\addcontentsline{toc}{chapter}{References}
+\begin{thebibliography}{99}
+
+\bibitem{ds} Database Management Systems, Raghu Ramakrishnan and Johannes Gehrke, Indian Edition, McGraw Hill Education.
+
+\bibitem{mysql-docs} MySQL Documentation. MySQL 8.0 Reference Manual. Available at: \url{https://dev.mysql.com/doc/refman/8.0/en/} [Accessed April 11, 2026].
+
+\bibitem{expressjs-docs} Express.js Documentation. Fast, Unopinionated, Minimalist Web Framework for Node.js. Available at: \url{https://expressjs.com/} [Accessed April 11, 2026].
+
+\bibitem{jwt-docs} JWT.io. JSON Web Tokens: Introduction and Specification. Available at: \url{https://jwt.io/introduction} [Accessed April 11, 2026].
+
+\bibitem{w3schools-mysql} W3Schools MySQL Tutorial. Available at: \url{https://www.w3schools.com/MYSQL/mysql_intro.asp} [Accessed April 11, 2026].
+
+\bibitem{nodejs-docs} Node.js Documentation. Node.js v18 API Reference. Available at: \url{https://nodejs.org/docs/latest-v18.x/api/} [Accessed April 11, 2026].
+
+\end{thebibliography}
+
+\end{document}
