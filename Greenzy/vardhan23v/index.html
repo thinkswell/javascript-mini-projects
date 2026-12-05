@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenzy - Login</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box animated-fade-in">
+            <div class="login-header">
+                <h2>🌱 Welcome to Greenzy</h2>
+                <p>Login to access fresh products from farmers</p>
+            </div>
+            
+            <div id="error-message" class="error-message" style="display: none;"></div>
+            
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="user_type">I am a:</label>
+                    <select name="user_type" id="user_type" class="form-control" required>
+                        <option value="user">Customer</option>
+                        <option value="farmer">Farmer</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" class="form-control" required 
+                           placeholder="Enter your username">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" required 
+                           placeholder="Enter your password">
+                </div>
+                
+                <button type="submit" class="btn btn-primary animated-bounce">Login</button>
+            </form>
+            
+            <div class="login-footer">
+                <p>Don't have an account? <a href="register.html" class="link">Register here</a></p>
+            </div>
+        </div>
+        
+        <div class="floating-elements">
+            <div class="floating-leaf leaf-1">🍃</div>
+            <div class="floating-leaf leaf-2">🌿</div>
+            <div class="floating-leaf leaf-3">🍀</div>
+            <div class="floating-leaf leaf-4">🌱</div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Check if user is already logged in
+        if (localStorage.getItem('currentUser')) {
+            const userType = localStorage.getItem('userType');
+            if (userType === 'farmer') {
+                window.location.href = 'farmer.html';
+            } else {
+                window.location.href = 'home.html';
+            }
+        }
+
+        // Handle login form
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const userType = document.getElementById('user_type').value;
+            
+            const errorDiv = document.getElementById('error-message');
+            
+            if (loginUser(username, password, userType)) {
+                // Log login
+                logLogin(username, userType);
+                // Redirect based on user type
+                if (userType === 'farmer') {
+                    window.location.href = 'farmer.html';
+                } else {
+                    window.location.href = 'home.html';
+                }
+            } else {
+                errorDiv.textContent = 'Invalid credentials';
+                errorDiv.style.display = 'block';
+                errorDiv.classList.add('animated-shake');
+            }
+        });
+    </script>
+</body>
+</html>
+

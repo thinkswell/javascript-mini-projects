@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenzy - Register</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-box animated-fade-in">
+            <div class="register-header">
+                <h2>🌱 Join Greenzy</h2>
+                <p>Create your account to start shopping</p>
+            </div>
+            
+            <div id="error-message" class="error-message" style="display: none;"></div>
+            
+            <form id="register-form" class="register-form">
+                <div class="form-group">
+                    <label for="user_type">I am a:</label>
+                    <select name="user_type" id="user_type" class="form-control" required>
+                        <option value="user">Customer</option>
+                        <option value="farmer">Farmer</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" class="form-control" required 
+                           placeholder="Choose a username">
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" class="form-control" required 
+                           placeholder="Enter your email">
+                </div>
+                
+                <div class="form-group" id="farm-name-group" style="display: none;">
+                    <label for="farm_name">Farm Name</label>
+                    <input type="text" id="farm_name" name="farm_name" class="form-control" 
+                           placeholder="Enter your farm name">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" required 
+                           placeholder="Create a password">
+                </div>
+                
+                <button type="submit" class="btn btn-primary animated-bounce">Register</button>
+            </form>
+            
+            <div class="register-footer">
+                <p>Already have an account? <a href="index.html" class="link">Login here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Show/hide farm name field
+        document.getElementById('user_type').addEventListener('change', function() {
+            const farmNameGroup = document.getElementById('farm-name-group');
+            if (this.value === 'farmer') {
+                farmNameGroup.style.display = 'block';
+            } else {
+                farmNameGroup.style.display = 'none';
+            }
+        });
+
+        // Handle registration form
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const email = document.getElementById('email').value;
+            const userType = document.getElementById('user_type').value;
+            const farmName = userType === 'farmer' ? document.getElementById('farm_name').value : '';
+            
+            const errorDiv = document.getElementById('error-message');
+            
+            if (registerUser(username, password, email, userType, farmName)) {
+                alert('Registration successful! Please login.');
+                window.location.href = 'index.html';
+            } else {
+                errorDiv.textContent = 'Username already exists';
+                errorDiv.style.display = 'block';
+                errorDiv.classList.add('animated-shake');
+            }
+        });
+    </script>
+</body>
+</html>
+

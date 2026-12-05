@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenzy - Thank You</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h1>🌱 Greenzy</h1>
+            </div>
+            <div class="nav-menu">
+                <span class="nav-user" id="nav-username">Welcome!</span>
+                <a href="home.html" class="nav-link">Home</a>
+                <a href="cart.html" class="nav-link">Cart</a>
+                <a href="#" class="nav-link" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="dashboard-container">
+            <div class="dashboard-header animated-slide-down">
+                <h1>Thank you for purchasing our product 🌱</h1>
+                <p>Your purchase helps us grow 🌾</p>
+            </div>
+
+            <div class="dashboard-content animated-fade-in">
+                <section>
+                    <h2 class="cart-section-title">Share your experience</h2>
+                    <p style="color: var(--text-light); margin-bottom: 1.5rem;">
+                        Please rate the products you just purchased and help other customers discover the best from our farmers.
+                    </p>
+                    <div id="thanks-review-panel">
+                        <!-- Review panel will be loaded here -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Greenzy - Direct from Farmers. All rights reserved.</p>
+    </footer>
+
+    <div class="notification" id="notification"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Only customers should see this page
+        if (!localStorage.getItem('currentUser') || localStorage.getItem('userType') === 'farmer') {
+            window.location.href = 'index.html';
+        }
+
+        const currentUser = localStorage.getItem('currentUser');
+        if (currentUser) {
+            document.getElementById('nav-username').textContent = `Welcome, ${currentUser}!`;
+        }
+
+        function loadThanksReviews() {
+            const panel = document.getElementById('thanks-review-panel');
+            const pendingIdsRaw = localStorage.getItem('pendingReviewProductIds');
+            if (!pendingIdsRaw) {
+                panel.innerHTML = `
+                    <div class="empty-cart animated-fade-in">
+                        <p>No products found from your latest checkout.</p>
+                        <a href="home.html" class="btn btn-primary">Browse more products</a>
+                    </div>
+                `;
+                return;
+            }
+
+            const pendingIds = JSON.parse(pendingIdsRaw);
+            const products = getProducts();
+            const toReview = products.filter(p => pendingIds.includes(p.id));
+
+            if (toReview.length === 0) {
+                panel.innerHTML = `
+                    <div class="empty-cart animated-fade-in">
+                        <p>No products found from your latest checkout.</p>
+                        <a href="home.html" class="btn btn-primary">Browse more products</a>
+                    </div>
+                `;
+                return;
+            }
+
+            const reviews = getReviews();
+
+            panel.innerHTML = toReview.map(product => {
+                const myReview = reviews.find(r => r.product_id === product.id && r.user === currentUser);
+                if (myReview) {
+                    return `
+                        <div class="purchase-item animated-fade-in-up">
+                            <div class="purchase-info">
+                                <h3>${product.name}</h3>
+                                <p class="review-comment">You already reviewed this product: ⭐ ${myReview.rating}</p>
+                                <p class="review-comment">${myReview.comment || ''}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div class="purchase-item animated-fade-in-up">
+                        <div class="purchase-info">
+                            <h3>${product.name}</h3>
+                            <form class="review-form" onsubmit="return submitThanksReview(event, '${product.id}')">
+                                <label>Rate this product:</label>
+                                <select name="rating" class="form-control" required>
+                                    <option value="">Select rating</option>
+                                    <option value="5">⭐ 5 - Excellent</option>
+                                    <option value="4">⭐ 4 - Good</option>
+                                    <option value="3">⭐ 3 - Average</option>
+                                    <option value="2">⭐ 2 - Poor</option>
+                                    <option value="1">⭐ 1 - Very bad</option>
+                                </select>
+                                <label>Write a review (optional):</label>
+                                <textarea name="comment" class="form-control" rows="2" placeholder="Share your experience..."></textarea>
+                                <button type="submit" class="btn btn-primary btn-small">Submit Review</button>
+                            </form>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function submitThanksReview(event, productId) {
+            event.preventDefault();
+            const form = event.target;
+            const rating = Number(form.rating.value);
+            const comment = form.comment.value.trim();
+            if (!rating) return false;
+
+            if (addReview(productId, currentUser, rating, comment)) {
+                showNotification('Thank you for your review!', 'success');
+                loadThanksReviews();
+            } else {
+                showNotification('Could not submit review. Please try again.', 'error');
+            }
+            return false;
+        }
+
+        // Once loaded, show review forms for last checkout
+        loadThanksReviews();
+
+        // Clear pending review IDs so this panel is for the latest order only
+        localStorage.removeItem('pendingReviewProductIds');
+    </script>
+</body>
+</html>
+
+
