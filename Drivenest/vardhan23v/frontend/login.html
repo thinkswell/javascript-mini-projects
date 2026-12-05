@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Drive Nest</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🚗 Drive Nest</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="vehicles.html">Vehicles</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Login/Register Section -->
+    <section class="hero">
+        <div class="container">
+            <div style="max-width: 500px; margin: 0 auto;">
+                <div class="card glass">
+                    <div style="text-align: center; margin-bottom: 2rem;">
+                        <h2 id="form-title">Welcome Back</h2>
+                        <p id="form-subtitle">Login to access your account</p>
+                    </div>
+
+                    <div id="message-container"></div>
+
+                    <!-- Login Form -->
+                    <form id="login-form">
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="login-email" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="login-password" class="form-input" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Login</button>
+                    </form>
+
+                    <!-- Register Form (Hidden by default) -->
+                    <form id="register-form" style="display: none;">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" id="register-name" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" id="register-email" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" id="register-phone" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="register-password" class="form-input" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width: 100%;">Register</button>
+                    </form>
+
+                    <!-- Toggle Link -->
+                    <div style="text-align: center; margin-top: 1.5rem;">
+                        <p id="toggle-text">
+                            Don't have an account?
+                            <a href="#" id="toggle-link" style="color: var(--primary-light); font-weight: 600;">Register
+                                here</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const toggleLink = document.getElementById('toggle-link');
+        const formTitle = document.getElementById('form-title');
+        const formSubtitle = document.getElementById('form-subtitle');
+        const toggleText = document.getElementById('toggle-text');
+        const messageContainer = document.getElementById('message-container');
+
+        let isLoginMode = true;
+
+        // Toggle between login and register
+        toggleLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            isLoginMode = !isLoginMode;
+
+            if (isLoginMode) {
+                loginForm.style.display = 'block';
+                registerForm.style.display = 'none';
+                formTitle.textContent = 'Welcome Back';
+                formSubtitle.textContent = 'Login to access your account';
+                toggleText.innerHTML = 'Don\'t have an account? <a href="#" id="toggle-link" style="color: var(--primary-light); font-weight: 600;">Register here</a>';
+            } else {
+                loginForm.style.display = 'none';
+                registerForm.style.display = 'block';
+                formTitle.textContent = 'Create Account';
+                formSubtitle.textContent = 'Register to start booking vehicles';
+                toggleText.innerHTML = 'Already have an account? <a href="#" id="toggle-link" style="color: var(--primary-light); font-weight: 600;">Login here</a>';
+            }
+
+            messageContainer.innerHTML = '';
+
+            // Re-attach event listener to new toggle link
+            document.getElementById('toggle-link').addEventListener('click', arguments.callee);
+        });
+
+        // Handle login
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            messageContainer.innerHTML = '';
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            try {
+                const response = await api.login({ email, password });
+
+                if (response.success) {
+                    showSuccess('Login successful! Redirecting...', 'message-container');
+                    setTimeout(() => {
+                        window.location.href = 'vehicles.html';
+                    }, 1000);
+                }
+            } catch (error) {
+                showError(error.message || 'Login failed', 'message-container');
+            }
+        });
+
+        // Handle registration
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            messageContainer.innerHTML = '';
+
+            const full_name = document.getElementById('register-name').value;
+            const email = document.getElementById('register-email').value;
+            const phone = document.getElementById('register-phone').value;
+            const password = document.getElementById('register-password').value;
+
+            try {
+                const response = await api.register({ full_name, email, phone, password });
+
+                if (response.success) {
+                    showSuccess('Registration successful! Redirecting...', 'message-container');
+                    setTimeout(() => {
+                        window.location.href = 'vehicles.html';
+                    }, 1000);
+                }
+            } catch (error) {
+                showError(error.message || 'Registration failed', 'message-container');
+            }
+        });
+
+        // Check if already logged in
+        if (localStorage.getItem('token')) {
+            window.location.href = 'vehicles.html';
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard - Drive Nest</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .stat-card {
+      background: var(--gradient-primary);
+      padding: 1.5rem;
+      border-radius: var(--radius-lg);
+      color: white;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin: 0.5rem 0;
+    }
+    .stat-label {
+      font-size: 0.875rem;
+      opacity: 0.9;
+    }
+    .category-card {
+      background: var(--bg-card);
+      border: 2px solid rgba(99, 102, 241, 0.2);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      transition: all var(--transition-normal);
+      cursor: pointer;
+    }
+    .category-card:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+    .category-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+    .category-stats {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .category-stat {
+      text-align: center;
+    }
+    .category-stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent-color);
+    }
+    .category-stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .vehicle-item {
+      display: flex;
+      gap: 1rem;
+      padding: 1rem;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      margin-bottom: 1rem;
+      align-items: center;
+    }
+    .vehicle-item img {
+      width: 100px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+    }
+    .vehicle-item-info {
+      flex: 1;
+    }
+    .vehicle-item-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="logo">🚗 Drive Nest Owner</div>
+      <ul class="nav-links" id="auth-links"></ul>
+    </div>
+  </nav>
+
+  <!-- Owner Dashboard -->
+  <section style="padding-top: 120px; padding-bottom: 3rem;">
+    <div class="container">
+      <h1 class="mb-3">Owner Dashboard</h1>
+
+      <!-- Statistics Overview -->
+      <div class="grid grid-4 mb-4">
+        <div class="stat-card" style="background: var(--gradient-primary);">
+          <div class="stat-label">Total Revenue</div>
+          <div class="stat-value" id="stat-revenue">₹0</div>
+        </div>
+        <div class="stat-card" style="background: var(--gradient-secondary);">
+          <div class="stat-label">Active Bookings</div>
+          <div class="stat-value" id="stat-bookings">0</div>
+        </div>
+        <div class="stat-card" style="background: var(--gradient-accent);">
+          <div class="stat-label">Total Vehicles</div>
+          <div class="stat-value" id="stat-vehicles">0</div>
+        </div>
+        <div class="stat-card" style="background: var(--gradient-dark);">
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value" id="stat-users">0</div>
+        </div>
+      </div>
+
+      <!-- Vehicle Categories -->
+      <div class="card mb-4">
+        <h2>Manage Vehicles by Category</h2>
+        <p style="color: var(--text-muted); margin-bottom: 2rem;">Click on a category to view and manage vehicles</p>
+        
+        <div class="grid grid-3" id="categories-grid">
+          <!-- Categories will be loaded here -->
+        </div>
+      </div>
+
+      <!-- Selected Category View -->
+      <div id="category-view" style="display: none;">
+        <div class="card mb-4">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <div>
+              <h2 id="category-title">Cars</h2>
+              <p style="color: var(--text-muted);" id="category-subtitle">Manage your car inventory</p>
+            </div>
+            <button onclick="showAddVehicleForm()" class="btn btn-primary">+ Add New Vehicle</button>
+          </div>
+
+          <!-- Add Vehicle Form (Hidden by default) -->
+          <div id="add-vehicle-section" style="display: none; margin-bottom: 2rem;">
+            <div class="card glass">
+              <h3>Add New <span id="form-category-name">Vehicle</span></h3>
+              <div id="add-vehicle-message"></div>
+              <form id="add-vehicle-form" style="margin-top: 1rem;">
+                <input type="hidden" id="vehicle-type-hidden">
+                <div class="grid grid-2">
+                  <div class="form-group">
+                    <label class="form-label">Vehicle Name</label>
+                    <input type="text" id="vehicle-name" class="form-input" required placeholder="e.g., Honda City Premium">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Brand</label>
+                    <input type="text" id="vehicle-brand" class="form-input" required placeholder="e.g., Honda">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Model</label>
+                    <input type="text" id="vehicle-model" class="form-input" required placeholder="e.g., City">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Year</label>
+                    <input type="number" id="vehicle-year" class="form-input" required min="2000" max="2030" placeholder="2024">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Price per Day (₹)</label>
+                    <input type="number" id="vehicle-price" class="form-input" required min="0" placeholder="2500">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Location</label>
+                    <input type="text" id="vehicle-location" class="form-input" required placeholder="Mumbai">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Seats</label>
+                    <input type="number" id="vehicle-seats" class="form-input" min="1" placeholder="5">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Transmission</label>
+                    <select id="vehicle-transmission" class="form-input">
+                      <option value="manual">Manual</option>
+                      <option value="automatic">Automatic</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Fuel Type</label>
+                    <select id="vehicle-fuel" class="form-input">
+                      <option value="petrol">Petrol</option>
+                      <option value="diesel">Diesel</option>
+                      <option value="electric">Electric</option>
+                      <option value="hybrid">Hybrid</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Image URL</label>
+                    <input type="url" id="vehicle-image" class="form-input" placeholder="https://...">
+                  </div>
+                  <div class="form-group" style="grid-column: 1 / -1;">
+                    <label class="form-label">Features</label>
+                    <textarea id="vehicle-features" class="form-input" rows="2" placeholder="AC, Music System, GPS, Airbags"></textarea>
+                  </div>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+                  <button type="submit" class="btn btn-primary">Add Vehicle</button>
+                  <button type="button" onclick="hideAddVehicleForm()" class="btn btn-secondary">Cancel</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Vehicles List -->
+          <div id="vehicles-list">
+            <!-- Vehicles will be loaded here -->
+          </div>
+
+          <button onclick="backToCategories()" class="btn btn-secondary" style="margin-top: 1rem;">← Back to Categories</button>
+        </div>
+      </div>
+
+      <!-- Popular Vehicles -->
+      <div class="card mb-4">
+        <h2>Most Popular Vehicles</h2>
+        <div id="popular-vehicles">
+          <!-- Popular vehicles will be loaded here -->
+        </div>
+      </div>
+
+      <!-- Recent Bookings -->
+      <div class="card">
+        <h2>Recent Bookings</h2>
+        <div id="recent-bookings">
+          <!-- Recent bookings will be loaded here -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/main.js"></script>
+  <script>
+    requireAuth();
+    requireAdmin();
+
+    let currentCategory = null;
+    const categoryIcons = {
+      'car': '🚗',
+      'bike': '🏍️',
+      'suv': '🚙',
+      'luxury': '✨',
+      'van': '🚐'
+    };
+
+    const categoryNames = {
+      'car': 'Cars',
+      'bike': 'Bikes',
+      'suv': 'SUVs',
+      'luxury': 'Luxury Vehicles',
+      'van': 'Vans'
+    };
+
+    // Load dashboard overview
+    async function loadDashboard() {
+      try {
+        const response = await api.request('/analytics/overview');
+        
+        if (response.success) {
+          const { stats, revenueByType, recentBookings } = response.data;
+          
+          // Update stats
+          document.getElementById('stat-revenue').textContent = formatCurrency(stats.totalRevenue);
+          document.getElementById('stat-bookings').textContent = stats.activeBookings;
+          document.getElementById('stat-vehicles').textContent = stats.totalVehicles;
+          document.getElementById('stat-users').textContent = stats.totalUsers;
+
+          // Load recent bookings
+          displayRecentBookings(recentBookings);
+        }
+      } catch (error) {
+        console.error('Failed to load dashboard:', error);
+      }
+    }
+
+    // Load vehicle categories
+    async function loadCategories() {
+      try {
+        const response = await api.request('/analytics/vehicles-by-category');
+        
+        if (response.success && response.data.length > 0) {
+          const html = response.data.map(cat => `
+            <div class="category-card" onclick="selectCategory('${cat.type}')">
+              <div class="category-icon">${categoryIcons[cat.type] || '🚗'}</div>
+              <h3>${categoryNames[cat.type] || cat.type}</h3>
+              <div class="category-stats">
+                <div class="category-stat">
+                  <div class="category-stat-value">${cat.vehicle_count}</div>
+                  <div class="category-stat-label">Total</div>
+                </div>
+                <div class="category-stat">
+                  <div class="category-stat-value">${cat.available_count}</div>
+                  <div class="category-stat-label">Available</div>
+                </div>
+                <div class="category-stat">
+                  <div class="category-stat-value">${formatCurrency(cat.avg_price)}</div>
+                  <div class="category-stat-label">Avg Price</div>
+                </div>
+              </div>
+            </div>
+          `).join('');
+          
+          document.getElementById('categories-grid').innerHTML = html;
+        }
+      } catch (error) {
+        console.error('Failed to load categories:', error);
+      }
+    }
+
+    // Load popular vehicles
+    async function loadPopularVehicles() {
+      try {
+        const response = await api.request('/analytics/popular-vehicles');
+        
+        if (response.success && response.data.length > 0) {
+          const html = response.data.map(vehicle => `
+            <div class="vehicle-item">
+              <img src="${vehicle.image_url}" alt="${vehicle.name}" onerror="this.src='https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800'">
+              <div class="vehicle-item-info">
+                <h4>${vehicle.name}</h4>
+                <p style="color: var(--text-muted);">${vehicle.brand} ${vehicle.model}</p>
+                <p><strong>Bookings:</strong> ${vehicle.booking_count} | <strong>Revenue:</strong> ${formatCurrency(vehicle.total_revenue)}</p>
+              </div>
+            </div>
+          `).join('');
+          
+          document.getElementById('popular-vehicles').innerHTML = html;
+        } else {
+          document.getElementById('popular-vehicles').innerHTML = '<p class="text-center" style="color: var(--text-muted);">No booking data yet</p>';
+        }
+      } catch (error) {
+        console.error('Failed to load popular vehicles:', error);
+      }
+    }
+
+    // Display recent bookings
+    function displayRecentBookings(bookings) {
+      if (bookings.length > 0) {
+        const html = bookings.map(booking => {
+          const statusColor = {
+            'pending': 'orange',
+            'confirmed': 'var(--accent-color)',
+            'cancelled': 'red',
+            'completed': 'gray'
+          }[booking.status] || 'gray';
+
+          return `
+            <div class="vehicle-item">
+              <div class="vehicle-item-info">
+                <h4>${booking.vehicle_name}</h4>
+                <p><strong>Customer:</strong> ${booking.full_name} (${booking.email})</p>
+                <p><strong>Dates:</strong> ${formatDate(booking.start_date)} - ${formatDate(booking.end_date)}</p>
+                <p><strong>Amount:</strong> ${formatCurrency(booking.total_price)} | <strong>Status:</strong> <span style="color: ${statusColor};">${booking.status.toUpperCase()}</span></p>
+              </div>
+            </div>
+          `;
+        }).join('');
+        
+        document.getElementById('recent-bookings').innerHTML = html;
+      } else {
+        document.getElementById('recent-bookings').innerHTML = '<p class="text-center" style="color: var(--text-muted);">No recent bookings</p>';
+      }
+    }
+
+    // Select category
+    async function selectCategory(type) {
+      currentCategory = type;
+      document.getElementById('category-title').textContent = categoryNames[type] || type;
+      document.getElementById('category-subtitle').textContent = `Manage your ${(categoryNames[type] || type).toLowerCase()} inventory`;
+      document.getElementById('form-category-name').textContent = categoryNames[type] || type;
+      
+      // Hide categories, show category view
+      document.querySelector('.card.mb-4').style.display = 'none';
+      document.getElementById('category-view').style.display = 'block';
+      
+      // Load vehicles for this category
+      await loadCategoryVehicles(type);
+    }
+
+    // Load vehicles for category
+    async function loadCategoryVehicles(type) {
+      try {
+        showLoading('vehicles-list');
+        const response = await api.getVehicles({ type, availability: '' });
+        
+        if (response.success && response.data.length > 0) {
+          const html = response.data.map(vehicle => `
+            <div class="vehicle-item">
+              <img src="${vehicle.image_url}" alt="${vehicle.name}" onerror="this.src='https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800'">
+              <div class="vehicle-item-info">
+                <h4>${vehicle.name}</h4>
+                <p style="color: var(--text-muted);">${vehicle.brand} ${vehicle.model} (${vehicle.year})</p>
+                <p><strong>Price:</strong> ${formatCurrency(vehicle.price_per_day)}/day | <strong>Location:</strong> ${vehicle.location}</p>
+                <p><strong>Status:</strong> <span style="color: ${vehicle.availability_status === 'available' ? 'var(--accent-color)' : 'orange'};">${vehicle.availability_status.toUpperCase()}</span></p>
+              </div>
+              <div class="vehicle-item-actions">
+                <button onclick="deleteVehicle(${vehicle.id})" class="btn btn-secondary">Delete</button>
+              </div>
+            </div>
+          `).join('');
+          
+          document.getElementById('vehicles-list').innerHTML = html;
+        } else {
+          document.getElementById('vehicles-list').innerHTML = `
+            <p class="text-center" style="color: var(--text-muted);">No vehicles in this category yet. Add your first vehicle!</p>
+          `;
+        }
+      } catch (error) {
+        showError('Failed to load vehicles', 'vehicles-list');
+      }
+    }
+
+    // Back to categories
+    function backToCategories() {
+      document.querySelector('.card.mb-4').style.display = 'block';
+      document.getElementById('category-view').style.display = 'none';
+      hideAddVehicleForm();
+      currentCategory = null;
+    }
+
+    // Show add vehicle form
+    function showAddVehicleForm() {
+      document.getElementById('add-vehicle-section').style.display = 'block';
+      document.getElementById('vehicle-type-hidden').value = currentCategory;
+    }
+
+    // Hide add vehicle form
+    function hideAddVehicleForm() {
+      document.getElementById('add-vehicle-section').style.display = 'none';
+      document.getElementById('add-vehicle-form').reset();
+      document.getElementById('add-vehicle-message').innerHTML = '';
+    }
+
+    // Add vehicle form submission
+    document.getElementById('add-vehicle-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const vehicleData = {
+        name: document.getElementById('vehicle-name').value,
+        type: currentCategory,
+        brand: document.getElementById('vehicle-brand').value,
+        model: document.getElementById('vehicle-model').value,
+        year: parseInt(document.getElementById('vehicle-year').value),
+        price_per_day: parseFloat(document.getElementById('vehicle-price').value),
+        location: document.getElementById('vehicle-location').value,
+        seats: parseInt(document.getElementById('vehicle-seats').value) || null,
+        transmission: document.getElementById('vehicle-transmission').value,
+        fuel_type: document.getElementById('vehicle-fuel').value,
+        image_url: document.getElementById('vehicle-image').value || null,
+        features: document.getElementById('vehicle-features').value || null
+      };
+
+      try {
+        const response = await api.addVehicle(vehicleData);
+        
+        if (response.success) {
+          showSuccess('Vehicle added successfully!', 'add-vehicle-message');
+          setTimeout(() => {
+            hideAddVehicleForm();
+            loadCategoryVehicles(currentCategory);
+            loadCategories();
+            loadDashboard();
+          }, 1500);
+        }
+      } catch (error) {
+        showError(error.message || 'Failed to add vehicle', 'add-vehicle-message');
+      }
+    });
+
+    // Delete vehicle
+    async function deleteVehicle(vehicleId) {
+      if (!confirm('Are you sure you want to delete this vehicle?')) {
+        return;
+      }
+
+      try {
+        const response = await api.deleteVehicle(vehicleId);
+        
+        if (response.success) {
+          alert('Vehicle deleted successfully');
+          loadCategoryVehicles(currentCategory);
+          loadCategories();
+          loadDashboard();
+        }
+      } catch (error) {
+        alert(error.message || 'Failed to delete vehicle');
+      }
+    }
+
+    // Load on page load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboard();
+      loadCategories();
+      loadPopularVehicles();
+    });
+  </script>
+</body>
+</html>

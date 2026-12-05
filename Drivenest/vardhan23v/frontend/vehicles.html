@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Vehicles - Drive Nest</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🚗 Drive Nest</div>
+            <ul class="nav-links" id="auth-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="vehicles.html">Vehicles</a></li>
+                <li><a href="login.html">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <section style="padding-top: 120px; padding-bottom: 2rem; background: var(--gradient-dark);">
+        <div class="container">
+            <h1 class="text-center">Browse Our Fleet</h1>
+            <p class="text-center" style="font-size: 1.25rem;">Find the perfect vehicle for your journey</p>
+        </div>
+    </section>
+
+    <!-- Filters Section -->
+    <section class="py-3" style="background: var(--bg-secondary);">
+        <div class="container">
+            <div class="card glass">
+                <h3 style="margin-bottom: 1rem;">Filter Vehicles</h3>
+                <div class="grid grid-4">
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <select id="filter-type" class="form-input">
+                            <option value="">All Types</option>
+                            <option value="car">Car</option>
+                            <option value="bike">Bike</option>
+                            <option value="suv">SUV</option>
+                            <option value="luxury">Luxury</option>
+                            <option value="van">Van</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        <input type="text" id="filter-location" class="form-input" placeholder="Enter location">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Min Price/Day</label>
+                        <input type="number" id="filter-min-price" class="form-input" placeholder="₹0">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Max Price/Day</label>
+                        <input type="number" id="filter-max-price" class="form-input" placeholder="₹50000">
+                    </div>
+                </div>
+                <button onclick="applyFilters()" class="btn btn-primary" style="margin-top: 1rem;">Apply
+                    Filters</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vehicles Grid -->
+    <section class="py-4">
+        <div class="container">
+            <div id="vehicles-container" class="grid grid-3">
+                <!-- Vehicles will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        let currentFilters = {};
+
+        // Load vehicles
+        async function loadVehicles(filters = {}) {
+            try {
+                showLoading('vehicles-container');
+                const response = await api.getVehicles(filters);
+
+                if (response.success && response.data.length > 0) {
+                    const html = response.data.map(vehicle => `
+            <div class="card vehicle-card">
+              <img src="${vehicle.image_url}" alt="${vehicle.name}" class="vehicle-image" onerror="this.src='https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800'">
+              <div class="vehicle-info">
+                <h3>${vehicle.name}</h3>
+                <p style="color: var(--text-muted);">${vehicle.brand} ${vehicle.model} (${vehicle.year})</p>
+                <p style="margin-top: 0.5rem;">
+                  <span class="badge">${vehicle.type.toUpperCase()}</span>
+                  ${vehicle.transmission ? `<span class="badge" style="margin-left: 0.5rem;">${vehicle.transmission.toUpperCase()}</span>` : ''}
+                </p>
+                <p style="margin-top: 0.5rem; color: var(--text-muted);">📍 ${vehicle.location}</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1rem;">
+                  <span class="vehicle-price">${formatCurrency(vehicle.price_per_day)}/day</span>
+                  <span style="color: ${vehicle.availability_status === 'available' ? 'var(--accent-color)' : 'var(--text-muted)'};">
+                    ${vehicle.availability_status === 'available' ? '✓ Available' : '✗ Unavailable'}
+                  </span>
+                </div>
+                <a href="vehicle-details.html?id=${vehicle.id}" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">View Details</a>
+              </div>
+            </div>
+          `).join('');
+
+                    document.getElementById('vehicles-container').innerHTML = html;
+                    initScrollAnimations();
+                } else {
+                    document.getElementById('vehicles-container').innerHTML = `
+            <div class="card" style="grid-column: 1 / -1; text-align: center;">
+              <h3>No vehicles found</h3>
+              <p>Try adjusting your filters</p>
+            </div>
+          `;
+                }
+            } catch (error) {
+                showError('Failed to load vehicles', 'vehicles-container');
+            }
+        }
+
+        // Apply filters
+        function applyFilters() {
+            const filters = {};
+
+            const type = document.getElementById('filter-type').value;
+            const location = document.getElementById('filter-location').value;
+            const minPrice = document.getElementById('filter-min-price').value;
+            const maxPrice = document.getElementById('filter-max-price').value;
+
+            if (type) filters.type = type;
+            if (location) filters.location = location;
+            if (minPrice) filters.minPrice = minPrice;
+            if (maxPrice) filters.maxPrice = maxPrice;
+
+            currentFilters = filters;
+            loadVehicles(filters);
+        }
+
+        // Check URL parameters for initial filter
+        function checkUrlParams() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const type = urlParams.get('type');
+
+            if (type) {
+                document.getElementById('filter-type').value = type;
+                currentFilters.type = type;
+            }
+        }
+
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            checkUrlParams();
+            loadVehicles(currentFilters);
+        });
+    </script>
+</body>
+
+</html>

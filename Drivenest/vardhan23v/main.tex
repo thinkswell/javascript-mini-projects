@@ -1,0 +1,517 @@
+\documentclass[12pt,a4paper]{report}
+\usepackage[utf8]{inputenc}
+\usepackage{amsfonts}
+\usepackage{setspace}
+\usepackage{url}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\lstdefinelanguage{TypeScript}{
+  keywords={export, const, let, if, else, try, catch, throw, return, async, await},
+  keywordstyle=\color{blue}\bfseries,
+  ndkeywords={string, number, null, Pool},
+  ndkeywordstyle=\color{teal}\bfseries,
+  identifierstyle=\color{black},
+  sensitive=true,
+  comment=[l]{//},
+  morecomment=[s]{/*}{*/},
+  commentstyle=\color{gray}\ttfamily,
+  stringstyle=\color{red}\ttfamily,
+  morestring=[b]',
+  morestring=[b]"
+}
+
+\lstset{
+  language=TypeScript,
+  basicstyle=\ttfamily\small,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  stepnumber=1,
+  numbersep=5pt,
+  backgroundcolor=\color{white},
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  frame=single,
+  rulecolor=\color{black},
+  tabsize=2,
+  captionpos=b,
+  breaklines=true,
+  breakatwhitespace=false,
+  escapeinside={\%*}{*)}
+}
+\usepackage{array}
+\usepackage{fancyhdr}
+\linespread{1.5}
+\usepackage{geometry}
+\geometry{
+a4paper,
+total={210mm,297mm},
+left=1.25in,
+right=0.75in,
+top=0.75in,
+bottom=0.75in,
+}
+
+\begin{document}
+\pagestyle{empty}
+\begin{center}
+{\large \textbf{NMAM INSTITUTE OF TECHNOLOGY}}
+\par
+\vspace{3pt}
+{\large \textbf{(Off-Campus Center, Nitte Deemed to be University)}}
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=2.9in,height=0.9in]{./nitte-logo.png}
+\end{figure}
+\\
+\textbf{A MINI PROJECT REPORT}
+\par
+\textbf{on}
+\par
+\vspace{3pt}
+{\Large \textbf{``SkyServe: Flight Management System''}}
+\par
+\vspace{8pt}
+\textit{\textbf{Submitted by}}
+\par
+\vspace{6pt}
+\textbf{\large Arlin Riya Dsouza}\hspace{2.45in}\textbf{\large NNM23CS037}\\
+\textbf{\large Ashton Prince Mathias}\hspace{2.0in}\textbf{\large NNM23CS042}\\
+\par
+\vspace{3pt}
+\textit{\textbf{In partial fulfillment of the requirements for the IV semester }}
+\par
+\vspace{0.5pt}
+\Large \textbf{DBMS MINI PROJECT}
+\par
+\vspace{0.5pt}
+\normalsize \centering \textbf{of}
+\par
+\vspace{0.5pt}
+\large \textbf{BACHELOR OF TECHNOLOGY }
+\par
+\vspace{0.5pt}
+\textbf{in}
+\par
+\vspace{0.5pt}
+\large \textbf{COMPUTER SCIENCE \& ENGINEERING}
+\par
+\vspace{2pt}
+\textit{\textbf{Under the Guidance of}}
+\par
+\vspace{2pt}
+\textbf{Ms. Jayapadmini Kanchan}
+\par
+\vspace{0.5pt}
+\textbf{\centering \begin{normalsize}
+Assistant Professor Gd-II, Department of CSE
+\end{normalsize} }
+\par
+\vspace{0.5pt}
+\normalsize \centering \textbf{at}\\
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5.1in,height=0.7in]{./nitte-nmamit-logo.png}
+\end{figure}
+\vfill
+\begin{center}
+(I)
+\end{center}
+\newpage
+
+{\Large \textbf{NMAM INSTITUTE OF TECHNOLOGY}}
+\par
+\vspace{3pt}
+{\large \textbf{(Deemed to be University)}}
+\par
+\vspace{3pt}
+{\large \textbf{Nitte, Karkala}}
+\par
+\vspace{0.25in}
+{\large \textbf{Department of Computer Science \& Engineering}}
+\par
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=0.7in]{./nitte-nmamit-logo.png}
+\end{figure}
+{\Large \textbf{CERTIFICATE}}
+\end{center}
+\par
+\vspace{0.10in}
+\setstretch{1.5}
+\noindent This is to certify that the \textbf{DBMS Mini Project} entitled \textbf{``SkyServe: Flight Management System''}  has been carried out by \textbf{Arlin Riya Dsouza (NNM23CS037)} and \textbf{Ashton Prince Mathias (NNM23CS042)}, the bonafide students of NMAM Institute of Technology in partial fulfillment of the requirements for the IV semester \textbf{DBMS Mini Project (CS2102-1)} of \textbf{Bachelor of Technology in Computer Science \& Engineering} Off-Campus Center, Nitte Deemed to be University, Nitte during the year  2024 - 25. It is certified that all corrections/suggestions indicated for Internal Assessment have been incorporated in the report deposited in the departmental library. The mini project report has been approved as it satisfies the academic requirements in respect of mini project work.
+
+\par
+\vspace{0.55in}
+\setstretch{1.15}
+\begin{tabbing}
+-------------------------------------------\\
+\hspace{0.035in}\textbf{Ms. Jayapadmini Kanchan}\\
+\hspace{0.45in}Assistant Professor\\
+\hspace{0.25in}Dept. of CSE, NMAMIT
+\end{tabbing}
+\vfill
+\begin{center}
+(II)
+\end{center}
+\newpage
+\begin{center}
+{\Large \textbf{NMAM Institute of Technology}}
+\par
+\vspace{3pt}
+{\large \textbf{(Deemed to be University)}}
+\par
+\vspace{3pt}
+{\large \textbf{Nitte}}
+\par
+\vspace{0.25in}
+{\large \textbf{Department of Computer Science \& Engineering}}
+\par
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5.1in,height=0.7in]{./nitte-nmamit-logo.png}
+\end{figure}
+{\Large \textbf{DECLARATION}} 
+\end{center}
+\par
+\vspace{0.10in}
+\setstretch{1.5}
+\noindent We hereby declare that the entire work embodied in this Mini Project Report titled
+\textbf{``SkyServe: Flight Management System''} has been carried out by us at NMAM Institute of Technology, Nitte under the supervision of \textbf{Ms. Jayapadmini Kanchan} as the part of the IV semester \textbf{DBMS Mini Project (CS2102-1)} of \textbf{Bachelor of Technology} in \textbf{Computer Science \& Engineering}. This report has not been submitted to this or any other University.\\
+\vspace{0.25in}
+\begin{flushright}
+\textbf{Arlin Riya Dsouza (NNM23CS037)}\\
+\textbf{Ashton Prince Mathias (NNM23CS042)}\\
+NMAMIT, Nitte \\
+\end{flushright}
+\vfill
+\begin{center}
+(III)
+\end{center}
+% For Individuals
+%\begin{flushright}
+%Place: Mangaluru \hspace{7.8cm} \textbf{Student Name 1}\\
+%Date : \hspace{11.7cm}4SF11IS001\\
+%V Semester, B.E., ISE\\
+%SCEM, Mangaluru\\
+%\end{flushright}
+
+\newpage
+\pagestyle{plain}
+\pagenumbering{roman}
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{\numberline{}Abstract}
+The project SkyServe: Flight Management System is developed to simplify and streamline the process of booking, managing, and monitoring flight reservations. The traditional flight booking systems are often fragmented and inconvenient for both users and administrators. SkyServe aims to bridge this gap by providing a comprehensive, user-friendly platform that allows passengers to search flights, book tickets, and manage reservations efficiently, while giving administrators robust tools to manage schedules, aircrafts, and bookings. The system is built using a modern full-stack approach, leveraging Next.ts for the frontend, Express.js for the backend, and PostgreSQL as the database, all containerized using Docker. It features user authentication, role-based access, booking management, flight scheduling, and database schema mapping. The goal of this project is to develop a reliable, scalable, and responsive web-based solution that improves user experience and enhances operational efficiency for airlines and travel agencies alike.
+\chapter*{Acknowledgement}
+\addcontentsline{toc}{chapter}{\numberline{}Acknowledgement}
+It is with great satisfaction and euphoria that we are submitting the Mini Project Report on \textbf{“SkyServe: Flight Management System”}. We have completed it as a part of the IV semester \textbf{DBMS Mini Project (CS2102-1)} of \textbf{Bachelor of Technology} in \textbf{Computer Science \& Engineering} of Nitte Deemed to be University, Mangalore.
+\par
+\vspace{0.15in}
+\noindent We are profoundly indebted to our guide, \textbf{Ms. Jayapadmini Kanchan}, Assistant Professor Gd-II, Department of Computer Science \& Engineering for innumerable acts of timely advice, encouragement and We sincerely express our gratitude.
+\par
+\vspace{0.15in}
+\noindent We express our sincere gratitude to \textbf{Dr. Jyothi Shetty}, Professor \& Head, Department of CSE for her invaluable support and guidance.
+\par
+\vspace{0.15in}
+\noindent We sincerely thank  \textbf{Dr. Niranjan N. Chiplunkar}, Principal, NMAM Institute of Technology,who have always been a great source of inspiration.
+\par
+\vspace{0.15in}
+\noindent Finally, yet importantly, We express our heartfelt thanks to our family \& friends for their wishes and encouragement throughout the work.
+\\
+\\
+%\begin{flushright}
+%\textbf{Student Name 1}\\
+%\textbf{Student Name 2}\\
+%\end{flushright}
+
+% For Individuals
+\begin{flushleft}
+	\textbf{Arlin Riya Dsouza}\hspace{6.9cm} \textbf{Ashton Prince Mathias}\\
+	\hspace{0in}NNM23CS037 \hspace{3.25in}NNM23CS042\\
+	IV Sem, B.Tech, CSE\hspace{7cm}IV Sem, B.Tech, CSE\\
+	NMAMIT, Nitte\hspace{7.9cm}NMAMIT, Nitte\\
+\end{flushleft}
+
+\setstretch{1.2}
+\renewcommand{\contentsname}{Table of Contents}
+\tableofcontents
+\addcontentsline{toc}{chapter}{\numberline{}Table of Contents}
+\listoffigures
+\addcontentsline{toc}{chapter}{\numberline{}List of Figures}
+\listoftables
+\addcontentsline{toc}{chapter}{\numberline{}List of Tables}
+\newpage
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\fontsize{10}{12} \selectfont SkyServe: Flight Management System}
+\rhead{\fontsize{10}{12} \selectfont Chapter \thechapter}
+\lfoot{\fontsize{10}{12} \selectfont Department of Computer Science \& Engineering, NMAMIT, Nitte}
+\rfoot{\fontsize{10}{12} \selectfont Page \thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\footrulewidth}{0.5pt}
+\setstretch{1.5}
+\pagenumbering{arabic}
+\chapter{Introduction}
+\par
+In today’s fast-paced digital world, the demand for automated and efficient systems in the airline industry is increasing rapidly. Manual processes are not only time-consuming but also prone to errors, making it essential to adopt digital systems for managing flight-related operations. SkyServe aims to revolutionize the conventional methods of booking and managing flight data by offering a centralized and robust web application. Whether it's for the convenience of passengers booking a flight or for administrators handling airport and flight logistics, this system ensures that all operations are seamless, secure, and scalable. The system has been carefully architected to cater to real-time needs while ensuring maintainability and performance.
+\par
+\section{Purpose}
+SkyServe is designed to simplify and modernize the way flight operations are managed and booked. The purpose of this system is to create a centralized, efficient, and user-friendly platform that handles the complete workflow of a flight management system. It aims to support two primary user roles: general users (passengers) and administrators. Users can search for flights, view schedules, and book tickets, while administrators manage key data such as flights, airports, passengers, ATC personnel, and tickets. The platform addresses limitations of traditional manual systems and provides an interactive digital alternative for real-time data management.
+\section{Scope}
+The application is designed as a full-stack web application with clearly defined frontend and backend components. It handles various features such as flight listing, filtering, ticket booking, airport and controller assignments, and administrative CRUD operations. The system is scalable, secure, and built with a modern JavaScript stack.
+\section{Overview}
+SkyServe is built using Next.js for the frontend with Tailwind CSS for styling. The backend is powered by Express.js, and data is managed using PostgreSQL, hosted via Docker. The application makes use of Axios for API communication and executes raw SQL queries using pg. The project folder is modular, maintaining separation of concerns between frontend, backend, and shared components.
+
+\chapter{Requirements Specification}
+\section{Hardware Specification}
+\begin{itemize}
+\item Processor : Intel(R) Core(TM) i5 and higher
+\item RAM : 8GB
+\item Hard Disk : 1TB
+\item Input Device : Standard keyboard and Mouse
+\item Output Device : Monitor
+\end{itemize}
+\section{Software Specification}
+\begin{itemize}
+\item OS: Windows 11/Ubuntu 24.04 LTS
+\item Database : PostgreSQL 17.4
+\item Frontend : Next.ts
+\item Backend: Node.js (pg) with Express,js
+\item Version Control: Git \& Github
+\item IDE: Visual Studio Code 
+\end{itemize}
+
+\chapter{System Design}
+\section{ER Diagram}
+The Entity-Relationship (ER) diagram for Drive Nest captures the four core entities of the system and the semantic relationships between them. The entities are \textbf{User}, \textbf{Vehicle}, \textbf{Booking}, and \textbf{Payment}. A User \textit{MAKES} one or more Bookings; each Booking \textit{INVOLVES} exactly one Vehicle; and every Booking is connected to a Payment record via the \textit{PAID} relationship. These relationships accurately model the real-world dynamics of a vehicle rental ecosystem.
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=4.5in,height=3in]{./erd.png}
+\caption{ER Diagram for Drive Nest System}
+\end{figure}
+
+\section{Mapping From ER Diagram to Schema Diagram}
+\subsection{Entities}
+1. \textbf{Entity: User}\\
+\quad $\rightarrow$ Mapped to Table: \texttt{user}\\
+\quad \texttt{UID} $\rightarrow$ Primary Key\\
+\quad \texttt{email, f\_name, phone, role} $\rightarrow$ Attributes\\
+
+2. \textbf{Entity: Vehicle}\\
+\quad $\rightarrow$ Mapped to Table: \texttt{vehicle}\\
+\quad \texttt{reg\_no} $\rightarrow$ Primary Key\\
+\quad \texttt{brand, location, model, seats, price, year, fuel\_type} $\rightarrow$ Attributes\\
+
+3. \textbf{Entity: Booking}\\
+\quad $\rightarrow$ Mapped to Table: \texttt{booking}\\
+\quad \texttt{BID} $\rightarrow$ Primary Key\\
+\quad \texttt{UID} $\rightarrow$ Foreign Key referencing \texttt{user(UID)}\\
+\quad \texttt{reg\_no} $\rightarrow$ Foreign Key referencing \texttt{vehicle(reg\_no)}\\
+\quad \texttt{start\_date, end\_date, total\_price, status} $\rightarrow$ Attributes\\
+
+4. \textbf{Entity: Payment}\\
+\quad $\rightarrow$ Mapped to Table: \texttt{payment}\\
+\quad \texttt{transaction\_id} $\rightarrow$ Primary Key\\
+\quad \texttt{BID} $\rightarrow$ Foreign Key referencing \texttt{booking(BID)}\\
+\quad \texttt{payment\_date, amount, payment\_method} $\rightarrow$ Attributes\\\\
+
+\newpage
+\subsection{Relationships}
+\textbf{User -- Booking (MAKES):}\\
+\quad One-to-many (One user can make many bookings)\\
+\quad Implemented via \texttt{UID} Foreign Key in \texttt{booking} table\\
+\textbf{Booking -- Vehicle (INVOLVES):}\\
+\quad Many-to-one (Many bookings can be associated with one vehicle over time)\\
+\quad Implemented via \texttt{reg\_no} Foreign Key in \texttt{booking} table\\
+\textbf{Booking -- Payment (PAID):}\\
+\quad One-to-one (Each booking is linked to one payment transaction)\\
+\quad Implemented via \texttt{BID} Foreign Key in \texttt{payment} table
+
+\section{Assumptions}
+\begin{itemize}
+	\item A user can book multiple vehicles at different time periods.
+	\item A vehicle can only be booked by one user at a time (conflict detection enforced in backend).
+	\item Only administrators can add, edit, or remove vehicle listings.
+        \item Vehicle availability status is managed through booking lifecycle events.
+	\item Payment is processed successfully to confirm bookings.
+\end{itemize}
+\newpage
+
+\section{Schema Diagram}
+The schema diagram illustrates the physical database structure derived from the ER model. It shows all four tables — \texttt{user}, \texttt{vehicle}, \texttt{booking}, and \texttt{payment} — with their respective columns, constraints, and relationships. The relationships between entities are enforced at the database level using \texttt{FOREIGN KEY} constraints.
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=3.5in]{./schema.png}
+\caption{Schema Diagram for Drive Nest System}
+\end{figure}
+
+% ============================================================
+\chapter{Implementation}
+% ============================================================
+The implementation of Drive Nest follows a modular, layered architecture separating the frontend presentation layer, the backend API layer, and the MySQL database layer. The frontend is composed of multiple HTML pages (landing, login, vehicle listing, vehicle details, payment, dashboard, and admin) styled with a unified CSS design system. The backend provides RESTful API endpoints organized into route modules for authentication, vehicles, bookings, and payments. All database interactions are performed through a shared MySQL connection pool, ensuring efficient resource usage.
+
+\section{Tables Used}
+\begin{enumerate}
+    \item \textbf{user} (\texttt{UID} [PK], \texttt{email}, \texttt{f\_name}, \texttt{phone}, \texttt{role})
+    \item \textbf{vehicle} (\texttt{reg\_no} [PK], \texttt{brand}, \texttt{location}, \texttt{model}, \texttt{seats}, \texttt{price}, \texttt{year}, \texttt{fuel\_type})
+    \item \textbf{booking} (\texttt{BID} [PK], \texttt{UID} [FK $\to$ user.UID], \texttt{reg\_no} [FK $\to$ vehicle.reg\_no], \texttt{start\_date}, \texttt{end\_date}, \texttt{total\_price}, \texttt{status})
+    \item \textbf{payment} (\texttt{transaction\_id} [PK], \texttt{BID} [FK $\to$ booking.BID], \texttt{payment\_date}, \texttt{amount}, \texttt{payment\_method})
+\end{enumerate}
+
+\newpage
+\section{DB Connection}
+The database connection module uses the \texttt{mysql2/promise} library to create a connection pool, enabling efficient, asynchronous, non-blocking queries throughout the application. Environment variables are loaded from a \texttt{.env} file using the \texttt{dotenv} package, keeping sensitive credentials out of source code. The module exports the pool directly, allowing all route handlers to call \texttt{db.query()} for parameterized SQL execution.
+
+\vspace{0.3in}
+\begin{figure}[h!]
+    \centering
+    \begin{lstlisting}[language=TypeScript]
+const mysql = require('mysql2/promise');
+require('dotenv').config();
+
+const pool = mysql.createPool({
+  host: process.env.DB_HOST || 'localhost',
+  user: process.env.DB_USER || 'root',
+  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_NAME || 'drive_nest',
+  waitForConnections: true,
+  connectionLimit: 10,
+  queueLimit: 0
+});
+
+module.exports = pool;
+    \end{lstlisting}
+    \caption{Database Connection Pool (MySQL2)}
+\end{figure}
+
+\newpage
+\begin{table}[h]
+\section{Work Flow}
+Workflow is the structured sequence of tasks that define how work progresses from start to finish. It outlines the steps, decisions, and interactions required to complete the project efficiently.
+\caption{Work Flow}
+\vspace{0.1in}
+\begin{tabular}{|c|c|c|}\hline
+\textbf{Sl. No.}& \textbf{Work} & \textbf{Duration(in Weeks)}\\[6pt] \hline \normalsize
+1&Requirements Gathering \& Database Design&1 \\ \hline
+2&ER Diagram Finalization \& Schema Definition&1\\ \hline
+3&Backend API Development (Auth, Vehicles, Bookings)&2\\ \hline
+4&Frontend UI Development (Pages \& Components)&2\\ \hline
+5&Integration of API with Frontend&1\\ \hline
+6&Testing, Debugging, and Optimization&1\\ \hline
+\end{tabular}
+\vspace{0.1in}
+\section{Test Cases}
+Test cases define the predefined inputs and expected outcomes used to verify the correctness of the system. They ensure bugs are identified early and the system behaves correctly under different input conditions.
+\caption{Test Cases}
+\vspace{0.1in}
+\begin{tabular}{|c|m{3.0cm}|m{3.8cm}|m{3.8cm}|c|}
+\hline
+\textbf{TC\#} & \textbf{Description} & \textbf{Expected Result} & \textbf{Actual Result} & \textbf{Status} \\
+\hline
+TC-1 & User registration with valid credentials & Account created; JWT token returned & User account stored; token issued correctly & Pass \\
+\hline
+TC-2 & Browse vehicles with type filter & Only vehicles matching the selected type are displayed & Filtered results returned correctly & Pass \\
+\hline
+TC-3 & Book a vehicle for specific dates & Booking created with status ``pending'' & Booking recorded with correct price and dates & Pass \\
+\hline
+TC-4 & Book a vehicle already booked for same dates & Error: vehicle not available & Conflict detected; booking rejected & Pass \\
+\hline
+TC-5 & Process payment for a pending booking & Payment recorded; booking status changes to ``confirmed'' & Payment saved; status updated correctly & Pass \\
+\hline
+TC-6 & Admin views all bookings & Complete list of all bookings with user and vehicle details & All bookings returned with joined data & Pass \\
+\hline
+\end{tabular}
+\end{table}
+\chapter{Results and Disscussion}
+The SkyServe Flight Reservation and Management System was successfully developed and deployed using modern web technologies such as Next.js, Express, PostgreSQL, and Prisma. The system allows users to view available flights, search by criteria like date or status, and book tickets efficiently. The admin can manage flights, airports, controllers, and passengers through a structured and intuitive interface.
+
+During implementation, various modules were integrated smoothly through API routes, ensuring proper communication between frontend and backend. The use of Prisma simplified database interactions, while Tailwind CSS contributed to a clean and responsive UI. The testing phase confirmed system reliability under different input conditions
+
+A key achievement was achieving seamless CRUD operations across all entities, dynamic route handling, and real-time ticket booking with data validation. With a well-structured schema and modular design, SkyServe can be extended for future enhancements like payment integration or real-time flight tracking.
+\newpage
+\section{Web Page Snapshots}
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./landing.png}
+\caption{Landing Page}
+The entry point of the website where users can explore flight services and search for routes.
+\end{figure}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./flight.png}
+\caption{Flights Listing Page}
+Displays a list of available flights based on user search or system data.
+\end{figure}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./ticketbooking.png}
+\caption{Ticket Booking Page}
+Allows users to book tickets by entering necessary details like class and seat.
+\end{figure}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./tickets.png}
+\caption{Tickets List Page}
+Displays all booked tickets with relevant flight and passenger information.
+\end{figure}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./airports.png}
+\caption{Airports Page}
+Lists all airports in the system with essential location details.
+\end{figure}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./controllers.png}
+\caption{Controllers Page}
+Shows the list of air traffic controllers managing specific airports.
+\end{figure}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./passengers.png}
+\caption{Passengers Page}
+Lists all registered passengers with passport and contact details.
+\end{figure}
+
+\begin{figure}[hbtp]
+\centering
+\includegraphics[width=5in,height=2.5in]{./admin.png}
+\caption{Admin Dashboard}
+Central management panel for the admin to view, update, and delete data across the system.
+\end{figure}
+\chapter{Conclusion and Future work}
+SkyServe has successfully evolved from a mock data-based system into a fully integrated flight reservation and management platform, utilizing real-time database queries to handle key functionalities such as flight booking, airport management, controller assignments, and passenger handling. With the combined power of Next.js and Express, SkyServe provides a seamless, scalable user experience, offering dynamic pages for viewing flight details, booking tickets, and managing various entities. The administrative dashboard simplifies flight and airport management, ensuring both users and administrators can navigate the platform with ease.
+
+Looking ahead, there are several opportunities to enhance SkyServe’s capabilities. Future work includes integrating real-time flight status updates, incorporating a payment gateway for secure online bookings, and enabling user profiles with notifications. Additionally, the introduction of role-based access control (RBAC) and advanced analytics will enhance the administrative experience. A mobile version of SkyServe, AI-driven features for smart recommendations, and security upgrades like multi-factor authentication will further improve usability and security. These additions will help SkyServe grow into a more comprehensive, feature-rich platform, ensuring it remains adaptable and competitive in the flight management industry.
+\newpage
+\pagestyle{plain}
+\renewcommand{\bibname}{References}
+\bibliography{references}
+\addcontentsline{toc}{chapter}{References}
+\begin{thebibliography}{99}
+
+\bibitem{ds} Database Systems: Models, Languages, Design and Application Programming, Ramez Elmasri and Shamkant B. Navathe, 7th Edition, Pearson.
+
+\bibitem{skyscanner-design} Skyscanner UX Design. Skyscanner's Design System and User Interface. Available at: \url{https://www.skyscanner.co.in} [Accessed April 17, 2025].
+
+\bibitem{postgresql-docs} PostgreSQL Documentation. PostgreSQL: The World's Most Advanced Open Source Relational Database. Available at: \url{https://www.postgresql.org/docs/} [Accessed April 17, 2025].
+
+\bibitem{iata-reservation} IATA. Airline Reservation Systems: Structure and Functionality. Available at: \url{https://www.iata.org/en/publications/directories/code-search/} [Accessed April 17, 2025].
+
+\bibitem{webdev-t3} T3 Stack Documentation. Build Fullstack Type-Safe Applications with the T3 Stack. Available at: \url{https://create.t3.gg} [Accessed April 17, 2025].
+
+\bibitem{axios-docs} Axios Documentation. Promise Based HTTP Client for the Browser and Node.js. Available at: \url{https://axios-http.com/} [Accessed April 17, 2025].
+\end{thebibliography}
+
+\end{document}

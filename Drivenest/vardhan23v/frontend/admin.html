@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Drive Nest</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🚗 Drive Nest Admin</div>
+            <ul class="nav-links" id="auth-links"></ul>
+        </div>
+    </nav>
+
+    <!-- Admin Panel -->
+    <section style="padding-top: 120px; padding-bottom: 3rem;">
+        <div class="container">
+            <h1 class="mb-3">Admin Panel</h1>
+
+            <!-- Tabs -->
+            <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
+                <button onclick="showTab('vehicles')" id="tab-vehicles" class="btn btn-primary">Manage Vehicles</button>
+                <button onclick="showTab('bookings')" id="tab-bookings" class="btn btn-secondary">View Bookings</button>
+            </div>
+
+            <!-- Vehicles Tab -->
+            <div id="vehicles-tab">
+                <div class="card glass mb-3">
+                    <h3>Add New Vehicle</h3>
+                    <div id="add-vehicle-message"></div>
+                    <form id="add-vehicle-form" style="margin-top: 1rem;">
+                        <div class="grid grid-3">
+                            <div class="form-group">
+                                <label class="form-label">Name</label>
+                                <input type="text" id="vehicle-name" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Brand</label>
+                                <input type="text" id="vehicle-brand" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Model</label>
+                                <input type="text" id="vehicle-model" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Type</label>
+                                <select id="vehicle-type" class="form-input" required>
+                                    <option value="car">Car</option>
+                                    <option value="bike">Bike</option>
+                                    <option value="suv">SUV</option>
+                                    <option value="luxury">Luxury</option>
+                                    <option value="van">Van</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Year</label>
+                                <input type="number" id="vehicle-year" class="form-input" required min="2000"
+                                    max="2030">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Price/Day (₹)</label>
+                                <input type="number" id="vehicle-price" class="form-input" required min="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Location</label>
+                                <input type="text" id="vehicle-location" class="form-input" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Seats</label>
+                                <input type="number" id="vehicle-seats" class="form-input" min="1">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Transmission</label>
+                                <select id="vehicle-transmission" class="form-input">
+                                    <option value="manual">Manual</option>
+                                    <option value="automatic">Automatic</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Fuel Type</label>
+                                <select id="vehicle-fuel" class="form-input">
+                                    <option value="petrol">Petrol</option>
+                                    <option value="diesel">Diesel</option>
+                                    <option value="electric">Electric</option>
+                                    <option value="hybrid">Hybrid</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label class="form-label">Image URL</label>
+                                <input type="url" id="vehicle-image" class="form-input">
+                            </div>
+                            <div class="form-group" style="grid-column: 1 / -1;">
+                                <label class="form-label">Features</label>
+                                <textarea id="vehicle-features" class="form-input" rows="2"></textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="margin-top: 1rem;">Add Vehicle</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>All Vehicles</h3>
+                    <div id="admin-vehicles-container" style="margin-top: 1rem;">
+                        <!-- Vehicles will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bookings Tab -->
+            <div id="bookings-tab" style="display: none;">
+                <div class="card">
+                    <h3>All Bookings</h3>
+                    <div id="admin-bookings-container" style="margin-top: 1rem;">
+                        <!-- Bookings will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        requireAuth();
+        requireAdmin();
+
+        // Tab switching
+        function showTab(tab) {
+            document.getElementById('vehicles-tab').style.display = tab === 'vehicles' ? 'block' : 'none';
+            document.getElementById('bookings-tab').style.display = tab === 'bookings' ? 'block' : 'none';
+
+            document.getElementById('tab-vehicles').className = tab === 'vehicles' ? 'btn btn-primary' : 'btn btn-secondary';
+            document.getElementById('tab-bookings').className = tab === 'bookings' ? 'btn btn-primary' : 'btn btn-secondary';
+
+            if (tab === 'bookings') {
+                loadAllBookings();
+            }
+        }
+
+        // Add vehicle
+        document.getElementById('add-vehicle-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const vehicleData = {
+                name: document.getElementById('vehicle-name').value,
+                brand: document.getElementById('vehicle-brand').value,
+                model: document.getElementById('vehicle-model').value,
+                type: document.getElementById('vehicle-type').value,
+                year: parseInt(document.getElementById('vehicle-year').value),
+                price_per_day: parseFloat(document.getElementById('vehicle-price').value),
+                location: document.getElementById('vehicle-location').value,
+                seats: parseInt(document.getElementById('vehicle-seats').value) || null,
+                transmission: document.getElementById('vehicle-transmission').value,
+                fuel_type: document.getElementById('vehicle-fuel').value,
+                image_url: document.getElementById('vehicle-image').value || null,
+                features: document.getElementById('vehicle-features').value || null
+            };
+
+            try {
+                const response = await api.addVehicle(vehicleData);
+
+                if (response.success) {
+                    showSuccess('Vehicle added successfully!', 'add-vehicle-message');
+                    document.getElementById('add-vehicle-form').reset();
+                    loadVehicles();
+                }
+            } catch (error) {
+                showError(error.message || 'Failed to add vehicle', 'add-vehicle-message');
+            }
+        });
+
+        // Load vehicles
+        async function loadVehicles() {
+            try {
+                showLoading('admin-vehicles-container');
+                const response = await api.getVehicles({ availability: '' }); // Get all vehicles
+
+                if (response.success && response.data.length > 0) {
+                    const html = response.data.map(vehicle => `
+            <div class="card" style="margin-bottom: 1rem;">
+              <div class="grid grid-2">
+                <div>
+                  <h4>${vehicle.name}</h4>
+                  <p>${vehicle.brand} ${vehicle.model} (${vehicle.year})</p>
+                  <p><strong>Type:</strong> ${vehicle.type} | <strong>Price:</strong> ${formatCurrency(vehicle.price_per_day)}/day</p>
+                  <p><strong>Location:</strong> ${vehicle.location}</p>
+                  <p><strong>Status:</strong> <span style="color: ${vehicle.availability_status === 'available' ? 'var(--accent-color)' : 'orange'};">${vehicle.availability_status}</span></p>
+                </div>
+                <div style="display: flex; gap: 0.5rem; align-items: flex-start; justify-content: flex-end;">
+                  <button onclick="deleteVehicle(${vehicle.id})" class="btn btn-secondary">Delete</button>
+                </div>
+              </div>
+            </div>
+          `).join('');
+
+                    document.getElementById('admin-vehicles-container').innerHTML = html;
+                } else {
+                    document.getElementById('admin-vehicles-container').innerHTML = '<p class="text-center">No vehicles found</p>';
+                }
+            } catch (error) {
+                showError('Failed to load vehicles', 'admin-vehicles-container');
+            }
+        }
+
+        // Delete vehicle
+        async function deleteVehicle(vehicleId) {
+            if (!confirm('Are you sure you want to delete this vehicle?')) {
+                return;
+            }
+
+            try {
+                const response = await api.deleteVehicle(vehicleId);
+
+                if (response.success) {
+                    alert('Vehicle deleted successfully');
+                    loadVehicles();
+                }
+            } catch (error) {
+                alert(error.message || 'Failed to delete vehicle');
+            }
+        }
+
+        // Load all bookings
+        async function loadAllBookings() {
+            try {
+                showLoading('admin-bookings-container');
+                const response = await api.getAllBookings();
+
+                if (response.success && response.data.length > 0) {
+                    const html = response.data.map(booking => {
+                        const statusColor = {
+                            'pending': 'orange',
+                            'confirmed': 'var(--accent-color)',
+                            'cancelled': 'red',
+                            'completed': 'gray'
+                        }[booking.status] || 'gray';
+
+                        return `
+              <div class="card" style="margin-bottom: 1rem;">
+                <h4>${booking.vehicle_name}</h4>
+                <p><strong>Customer:</strong> ${booking.full_name} (${booking.email})</p>
+                <p><strong>Dates:</strong> ${formatDate(booking.start_date)} - ${formatDate(booking.end_date)}</p>
+                <p><strong>Total:</strong> ${formatCurrency(booking.total_price)}</p>
+                <p><strong>Status:</strong> <span style="color: ${statusColor};">${booking.status.toUpperCase()}</span></p>
+              </div>
+            `;
+                    }).join('');
+
+                    document.getElementById('admin-bookings-container').innerHTML = html;
+                } else {
+                    document.getElementById('admin-bookings-container').innerHTML = '<p class="text-center">No bookings found</p>';
+                }
+            } catch (error) {
+                showError('Failed to load bookings', 'admin-bookings-container');
+            }
+        }
+
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', loadVehicles);
+    </script>
+</body>
+
+</html>

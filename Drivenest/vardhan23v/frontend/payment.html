@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment - Drive Nest</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🚗 Drive Nest</div>
+            <ul class="nav-links" id="auth-links"></ul>
+        </div>
+    </nav>
+
+    <!-- Payment Section -->
+    <section style="padding-top: 120px; padding-bottom: 3rem;">
+        <div class="container">
+            <div style="max-width: 600px; margin: 0 auto;">
+                <h1 class="text-center mb-3">Complete Payment</h1>
+
+                <div id="payment-container">
+                    <!-- Payment form will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        requireAuth();
+
+        let bookingData = null;
+
+        // Load booking details
+        async function loadBookingDetails() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const bookingId = urlParams.get('booking_id');
+
+            if (!bookingId) {
+                window.location.href = 'dashboard.html';
+                return;
+            }
+
+            try {
+                showLoading('payment-container');
+                const response = await api.getBooking(bookingId);
+
+                if (response.success && response.data) {
+                    bookingData = response.data;
+                    displayPaymentForm(response.data);
+                } else {
+                    showError('Booking not found', 'payment-container');
+                }
+            } catch (error) {
+                showError('Failed to load booking details', 'payment-container');
+            }
+        }
+
+        // Display payment form
+        function displayPaymentForm(booking) {
+            const html = `
+        <div class="card glass" style="margin-bottom: 1.5rem;">
+          <h3>Booking Summary</h3>
+          <div style="margin-top: 1rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+              <span>Vehicle:</span>
+              <span style="font-weight: 600;">${booking.vehicle_name}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+              <span>Start Date:</span>
+              <span style="font-weight: 600;">${formatDate(booking.start_date)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+              <span>End Date:</span>
+              <span style="font-weight: 600;">${formatDate(booking.end_date)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+              <span style="font-size: 1.25rem;">Total Amount:</span>
+              <span style="font-size: 1.5rem; font-weight: 700; color: var(--accent-color);">${formatCurrency(booking.total_price)}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Payment Method</h3>
+          <div id="payment-message"></div>
+          <form id="payment-form" style="margin-top: 1rem;">
+            <div class="form-group">
+              <label class="form-label">Select Payment Method</label>
+              <select id="payment-method" class="form-input" required>
+                <option value="">Choose payment method</option>
+                <option value="credit_card">Credit Card</option>
+                <option value="debit_card">Debit Card</option>
+                <option value="upi">UPI</option>
+                <option value="wallet">Wallet</option>
+              </select>
+            </div>
+
+            <div id="payment-details" style="display: none;">
+              <div class="form-group">
+                <label class="form-label">Card Number / UPI ID</label>
+                <input type="text" id="payment-info" class="form-input" placeholder="Enter payment details">
+              </div>
+              <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1rem;">
+                🔒 This is a demo. No actual payment will be processed.
+              </p>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Complete Payment</button>
+          </form>
+        </div>
+      `;
+
+            document.getElementById('payment-container').innerHTML = html;
+            setupPaymentForm();
+        }
+
+        // Setup payment form
+        function setupPaymentForm() {
+            const paymentMethod = document.getElementById('payment-method');
+            const paymentDetails = document.getElementById('payment-details');
+            const paymentForm = document.getElementById('payment-form');
+
+            paymentMethod.addEventListener('change', () => {
+                if (paymentMethod.value) {
+                    paymentDetails.style.display = 'block';
+                } else {
+                    paymentDetails.style.display = 'none';
+                }
+            });
+
+            paymentForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                const method = paymentMethod.value;
+                if (!method) {
+                    showError('Please select a payment method', 'payment-message');
+                    return;
+                }
+
+                try {
+                    const response = await api.processPayment({
+                        booking_id: bookingData.id,
+                        payment_method: method
+                    });
+
+                    if (response.success) {
+                        showSuccess('Payment successful! Redirecting to dashboard...', 'payment-message');
+                        setTimeout(() => {
+                            window.location.href = 'dashboard.html';
+                        }, 2000);
+                    }
+                } catch (error) {
+                    showError(error.message || 'Payment failed', 'payment-message');
+                }
+            });
+        }
+
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', loadBookingDetails);
+    </script>
+</body>
+
+</html>

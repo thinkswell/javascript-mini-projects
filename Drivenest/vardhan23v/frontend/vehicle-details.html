@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Details - Drive Nest</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🚗 Drive Nest</div>
+            <ul class="nav-links" id="auth-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="vehicles.html">Vehicles</a></li>
+                <li><a href="login.html">Login</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Vehicle Details Section -->
+    <section style="padding-top: 100px; padding-bottom: 3rem;">
+        <div class="container">
+            <div id="vehicle-details">
+                <!-- Vehicle details will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        let currentVehicle = null;
+
+        // Load vehicle details
+        async function loadVehicleDetails() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const vehicleId = urlParams.get('id');
+
+            if (!vehicleId) {
+                window.location.href = 'vehicles.html';
+                return;
+            }
+
+            try {
+                showLoading('vehicle-details');
+                const response = await api.getVehicle(vehicleId);
+
+                if (response.success && response.data) {
+                    currentVehicle = response.data;
+                    displayVehicleDetails(response.data);
+                } else {
+                    showError('Vehicle not found', 'vehicle-details');
+                }
+            } catch (error) {
+                showError('Failed to load vehicle details', 'vehicle-details');
+            }
+        }
+
+        // Display vehicle details
+        function displayVehicleDetails(vehicle) {
+            const html = `
+        <div class="grid grid-2" style="gap: 3rem;">
+          <div>
+            <img src="${vehicle.image_url}" alt="${vehicle.name}" 
+                 style="width: 100%; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg);"
+                 onerror="this.src='https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=800'">
+          </div>
+          
+          <div>
+            <h1>${vehicle.name}</h1>
+            <p style="font-size: 1.25rem; color: var(--text-secondary); margin-bottom: 1rem;">
+              ${vehicle.brand} ${vehicle.model} (${vehicle.year})
+            </p>
+            
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+              <span class="badge">${vehicle.type.toUpperCase()}</span>
+              ${vehicle.transmission ? `<span class="badge">${vehicle.transmission.toUpperCase()}</span>` : ''}
+              ${vehicle.fuel_type ? `<span class="badge">${vehicle.fuel_type.toUpperCase()}</span>` : ''}
+            </div>
+
+            <div class="card glass" style="margin-bottom: 1.5rem;">
+              <h2 class="vehicle-price" style="margin-bottom: 0.5rem;">${formatCurrency(vehicle.price_per_day)}/day</h2>
+              <p style="color: ${vehicle.availability_status === 'available' ? 'var(--accent-color)' : 'var(--text-muted)'}; font-weight: 600;">
+                ${vehicle.availability_status === 'available' ? '✓ Available for booking' : '✗ Currently unavailable'}
+              </p>
+            </div>
+
+            <div class="card" style="margin-bottom: 1.5rem;">
+              <h3>Vehicle Details</h3>
+              <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 1rem;">
+                <div>
+                  <p style="color: var(--text-muted); margin-bottom: 0.25rem;">Location</p>
+                  <p style="font-weight: 600;">📍 ${vehicle.location}</p>
+                </div>
+                ${vehicle.seats ? `
+                <div>
+                  <p style="color: var(--text-muted); margin-bottom: 0.25rem;">Seats</p>
+                  <p style="font-weight: 600;">👥 ${vehicle.seats} Seats</p>
+                </div>
+                ` : ''}
+                <div>
+                  <p style="color: var(--text-muted); margin-bottom: 0.25rem;">Transmission</p>
+                  <p style="font-weight: 600;">⚙️ ${vehicle.transmission || 'N/A'}</p>
+                </div>
+                <div>
+                  <p style="color: var(--text-muted); margin-bottom: 0.25rem;">Fuel Type</p>
+                  <p style="font-weight: 600;">⛽ ${vehicle.fuel_type || 'N/A'}</p>
+                </div>
+              </div>
+            </div>
+
+            ${vehicle.features ? `
+            <div class="card" style="margin-bottom: 1.5rem;">
+              <h3>Features</h3>
+              <p style="margin-top: 1rem;">${vehicle.features}</p>
+            </div>
+            ` : ''}
+
+            ${vehicle.availability_status === 'available' ? `
+            <div class="card glass">
+              <h3>Book This Vehicle</h3>
+              <div id="booking-message"></div>
+              <form id="booking-form" style="margin-top: 1rem;">
+                <div class="grid grid-2">
+                  <div class="form-group">
+                    <label class="form-label">Start Date</label>
+                    <input type="date" id="start-date" class="form-input" required min="${new Date().toISOString().split('T')[0]}">
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">End Date</label>
+                    <input type="date" id="end-date" class="form-input" required min="${new Date().toISOString().split('T')[0]}">
+                  </div>
+                </div>
+                <div id="price-calculation" style="margin: 1rem 0; padding: 1rem; background: rgba(99, 102, 241, 0.1); border-radius: var(--radius-sm);"></div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Proceed to Payment</button>
+              </form>
+            </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+
+            document.getElementById('vehicle-details').innerHTML = html;
+
+            // Add event listeners for booking
+            if (vehicle.availability_status === 'available') {
+                setupBookingForm();
+            }
+        }
+
+        // Setup booking form
+        function setupBookingForm() {
+            const startDateInput = document.getElementById('start-date');
+            const endDateInput = document.getElementById('end-date');
+            const priceCalc = document.getElementById('price-calculation');
+            const bookingForm = document.getElementById('booking-form');
+
+            // Calculate price when dates change
+            function calculatePrice() {
+                const startDate = startDateInput.value;
+                const endDate = endDateInput.value;
+
+                if (startDate && endDate) {
+                    const days = calculateDays(startDate, endDate);
+                    if (days > 0) {
+                        const totalPrice = days * currentVehicle.price_per_day;
+                        priceCalc.innerHTML = `
+              <div style="display: flex; justify-content: space-between;">
+                <span>Duration:</span>
+                <span style="font-weight: 600;">${days} day${days > 1 ? 's' : ''}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; margin-top: 0.5rem;">
+                <span>Total Price:</span>
+                <span style="font-weight: 700; color: var(--accent-color); font-size: 1.25rem;">${formatCurrency(totalPrice)}</span>
+              </div>
+            `;
+                    } else {
+                        priceCalc.innerHTML = '<p style="color: var(--text-muted);">End date must be after start date</p>';
+                    }
+                } else {
+                    priceCalc.innerHTML = '<p style="color: var(--text-muted);">Select dates to see pricing</p>';
+                }
+            }
+
+            startDateInput.addEventListener('change', calculatePrice);
+            endDateInput.addEventListener('change', calculatePrice);
+
+            // Handle booking submission
+            bookingForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+
+                if (!isAuthenticated()) {
+                    alert('Please login to book a vehicle');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const startDate = startDateInput.value;
+                const endDate = endDateInput.value;
+
+                if (!startDate || !endDate) {
+                    showError('Please select both start and end dates', 'booking-message');
+                    return;
+                }
+
+                const days = calculateDays(startDate, endDate);
+                if (days <= 0) {
+                    showError('End date must be after start date', 'booking-message');
+                    return;
+                }
+
+                try {
+                    const response = await api.createBooking({
+                        vehicle_id: currentVehicle.id,
+                        start_date: startDate,
+                        end_date: endDate
+                    });
+
+                    if (response.success) {
+                        // Store booking ID for payment
+                        localStorage.setItem('pending_booking', JSON.stringify({
+                            booking_id: response.data.booking_id,
+                            total_price: response.data.total_price,
+                            vehicle_name: currentVehicle.name
+                        }));
+
+                        // Redirect to payment (for now, we'll show success and redirect to dashboard)
+                        showSuccess('Booking created! Redirecting to payment...', 'booking-message');
+                        setTimeout(() => {
+                            window.location.href = `payment.html?booking_id=${response.data.booking_id}`;
+                        }, 1500);
+                    }
+                } catch (error) {
+                    showError(error.message || 'Failed to create booking', 'booking-message');
+                }
+            });
+        }
+
+        // Load on page load
+        document.addEventListener('DOMContentLoaded', loadVehicleDetails);
+    </script>
+</body>
+
+</html>
