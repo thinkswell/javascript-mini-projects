@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenzy - Cart</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h1>🌱 Greenzy</h1>
+            </div>
+            <div class="nav-menu">
+                <span class="nav-user" id="nav-username">Welcome!</span>
+                <a href="home.html" class="nav-link">Home</a>
+                <a href="cart.html" class="nav-link active">Cart</a>
+                <a href="#" class="nav-link" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="cart-container">
+            <div class="cart-header animated-slide-down">
+                <h1>🛒 Your Cart & Orders</h1>
+                <p>Review items in your cart, checkout, and see your past purchases & reviews</p>
+            </div>
+            
+            <div class="cart-content">
+                <section class="cart-section">
+                    <h2 class="cart-section-title">Current Cart</h2>
+                    <div class="cart-items-list" id="cart-items-list">
+                        <!-- Cart items will be loaded here -->
+                    </div>
+                    <div class="cart-summary" id="cart-summary">
+                        <!-- Cart total and checkout button -->
+                    </div>
+                </section>
+
+                <section class="cart-section">
+                    <h2 class="cart-section-title">Your Orders & Reviews</h2>
+                    <div class="purchases-list" id="purchases-list">
+                        <!-- Purchases will be loaded here -->
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Greenzy - Direct from Farmers. All rights reserved.</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Check if user is logged in
+        if (!localStorage.getItem('currentUser') || localStorage.getItem('userType') === 'farmer') {
+            window.location.href = 'index.html';
+        }
+
+        // Display username
+        const currentUser = localStorage.getItem('currentUser');
+        if (currentUser) {
+            document.getElementById('nav-username').textContent = `Welcome, ${currentUser}!`;
+        }
+
+        function loadCart() {
+            const cartItems = getCartItems().filter(i => i.user === currentUser);
+            const cartList = document.getElementById('cart-items-list');
+            const summary = document.getElementById('cart-summary');
+
+            if (cartItems.length === 0) {
+                cartList.innerHTML = `
+                    <div class="empty-cart animated-fade-in">
+                        <p>Your cart is empty. Start shopping!</p>
+                        <a href="home.html" class="btn btn-primary">Browse Products</a>
+                    </div>
+                `;
+                summary.innerHTML = '';
+                return;
+            }
+
+            let total = 0;
+            cartList.innerHTML = cartItems.map((item, index) => {
+                total += Number(item.total || 0);
+                return `
+                    <div class="cart-item animated-fade-in-up" style="animation-delay: ${index * 0.1}s">
+                        <div class="cart-item-main">
+                            <h3>${item.product_name}</h3>
+                            <p class="cart-item-meta">
+                                <span>Quantity: ${item.quantity} ${item.unit || 'kg'}</span>
+                                <span>Price: ₹${parseFloat(item.price).toFixed(2)}</span>
+                                <span class="cart-item-total">Total: ₹${parseFloat(item.total).toFixed(2)}</span>
+                            </p>
+                        </div>
+                        <div class="cart-item-actions">
+                            <button class="btn btn-secondary" onclick="removeCartItem('${item.id}')">Remove</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            summary.innerHTML = `
+                <div class="cart-summary-inner">
+                    <p class="cart-summary-total"><strong>Cart Total:</strong> ₹${total.toFixed(2)}</p>
+                    <button class="btn btn-primary btn-large" onclick="checkoutNow()">✅ Checkout</button>
+                </div>
+            `;
+        }
+
+        function removeCartItem(id) {
+            removeFromCart(id);
+            loadCart();
+        }
+
+        function checkoutNow() {
+            if (checkoutCart(currentUser)) {
+                showNotification('Checkout successful! Your order has been placed.', 'success');
+                // Redirect to thanks page for reviews
+                setTimeout(() => {
+                    window.location.href = 'thanks.html';
+                }, 800);
+            } else {
+                showNotification('Checkout failed. Please try again.', 'error');
+            }
+        }
+
+        // Load purchases
+        function loadPurchases() {
+            const purchases = getPurchases();
+            const userPurchases = purchases.filter(p => p.user === currentUser);
+            const purchasesList = document.getElementById('purchases-list');
+            
+            if (userPurchases.length === 0) {
+                purchasesList.innerHTML = `
+                    <div class="empty-cart animated-fade-in">
+                        <p>No orders yet. Once you checkout, your orders will appear here.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const reviews = getReviews();
+            
+            purchasesList.innerHTML = userPurchases.map((purchase, index) => {
+                const productReviews = reviews.filter(r => r.product_id === purchase.product_id);
+                const myReview = productReviews.find(r => r.user === currentUser);
+                const avgRating = productReviews.length
+                    ? (productReviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / productReviews.length).toFixed(1)
+                    : null;
+
+                return `
+                <div class="purchase-item animated-fade-in-up" style="animation-delay: ${index * 0.1}s">
+                    <div class="purchase-info">
+                        <h3>${purchase.product_name}</h3>
+                        <div class="purchase-details">
+                            <p><strong>Quantity:</strong> ${purchase.quantity} ${purchase.unit || 'kg'}</p>
+                            <p><strong>Price per unit:</strong> ₹${parseFloat(purchase.price).toFixed(2)}</p>
+                            <p class="purchase-total"><strong>Total:</strong> ₹${parseFloat(purchase.total).toFixed(2)}</p>
+                            <p><strong>Date:</strong> ${formatDate(purchase.purchase_date)}</p>
+                            ${avgRating ? `<p><strong>Average Rating:</strong> ⭐ ${avgRating} (${productReviews.length} reviews)</p>` : '<p class="product-rating-muted">No reviews yet</p>'}
+                            ${myReview ? `
+                                <div class="existing-review">
+                                    <p><strong>Your Review:</strong> ⭐ ${myReview.rating}</p>
+                                    <p class="review-comment">${myReview.comment || ''}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // Load cart and purchases on page load
+        loadCart();
+        loadPurchases();
+    </script>
+</body>
+</html>
+

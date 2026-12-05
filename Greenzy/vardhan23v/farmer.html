@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenzy - Farmer Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h1>🌱 Greenzy</h1>
+            </div>
+            <div class="nav-menu">
+                <span class="nav-user" id="nav-username">Welcome!</span>
+                <a href="farmer.html" class="nav-link active">Dashboard</a>
+                <a href="add-product.html" class="nav-link">Add Product</a>
+                <a href="#" class="nav-link" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="dashboard-container">
+            <div class="dashboard-header animated-slide-down">
+                <h1>🌾 Farmer Dashboard</h1>
+                <p>Manage your products and inventory</p>
+            </div>
+            
+            <div class="dashboard-content">
+                <div class="dashboard-actions animated-fade-in">
+                    <a href="add-product.html" class="btn btn-primary btn-large">
+                        ➕ Add New Product
+                    </a>
+                    <div class="farmer-stats" id="farmer-stats">
+                        <!-- Stats will be populated -->
+                    </div>
+                </div>
+                
+                <div class="products-section animated-fade-in">
+                    <h2>Your Products</h2>
+                    <div class="products-list" id="products-list">
+                        <!-- Products will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Greenzy - Direct from Farmers. All rights reserved.</p>
+    </footer>
+
+    <div class="notification" id="notification"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Check if user is logged in as farmer
+        if (!localStorage.getItem('currentUser') || localStorage.getItem('userType') !== 'farmer') {
+            window.location.href = 'index.html';
+        }
+
+        // Display username
+        const currentUser = localStorage.getItem('currentUser');
+        if (currentUser) {
+            document.getElementById('nav-username').textContent = `Welcome, ${currentUser}!`;
+        }
+
+        // Load products (show all products including those visible on home page)
+        function loadProducts() {
+            const products = getProducts();
+            const productsList = document.getElementById('products-list');
+            
+            if (!products || products.length === 0) {
+                productsList.innerHTML = `
+                    <div class="empty-state">
+                        <p>No products yet. Add the first product!</p>
+                        <a href="add-product.html" class="btn btn-primary">Add Product</a>
+                    </div>
+                `;
+            } else {
+                productsList.innerHTML = products.map((product, index) => `
+                    <div class="product-item animated-fade-in-up" style="animation-delay: ${index * 0.1}s">
+                        <div class="product-item-image">
+                            ${product.image ? `<img src="${product.image}" alt="${product.name}" loading="lazy" onerror="this.parentElement.innerHTML='🌾';">` : '<div class="product-icon">🌾</div>'}
+                        </div>
+                        <div class="product-details">
+                            <h3>${product.name}</h3>
+                            <p class="product-desc">${product.description}</p>
+                            <div class="product-meta">
+                                <span class="meta-item"><strong>Price:</strong> ₹${product.price}</span>
+                            <span class="meta-item"><strong>Stock:</strong> ${product.stock} ${product.unit || 'kg'}</span>
+                                <span class="meta-item"><strong>Category:</strong> ${product.category}</span>
+                            </div>
+                        </div>
+                        <div class="product-actions">
+                            <button class="btn btn-secondary" onclick="editProductUI('${product.id}')">✏️ Edit</button>
+                            <button class="btn btn-danger" onclick="deleteProduct('${product.id}')">🗑️ Remove</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            updateFarmerStats(products);
+        }
+
+        function deleteProduct(productId) {
+            if (confirm('Are you sure you want to delete this product?')) {
+                if (removeProduct(productId)) {
+                    showNotification('Product deleted successfully!', 'success');
+                    loadProducts();
+                } else {
+                    showNotification('Failed to delete product', 'error');
+                }
+            }
+        }
+
+        function editProductUI(productId) {
+            const products = getProducts();
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            const newPrice = prompt('Enter new price (₹):', product.price);
+            if (newPrice === null) return;
+            const newStock = prompt('Enter new stock (kg):', product.stock);
+            if (newStock === null) return;
+
+            const parsedPrice = parseFloat(newPrice);
+            const parsedStock = parseInt(newStock);
+            if (isNaN(parsedPrice) || isNaN(parsedStock)) {
+                showNotification('Invalid values. Please enter valid numbers.', 'error');
+                return;
+            }
+
+            if (updateProduct(productId, { price: parsedPrice, stock: parsedStock })) {
+                showNotification('Product updated successfully!', 'success');
+                loadProducts();
+            } else {
+                showNotification('Failed to update product', 'error');
+            }
+        }
+
+        function updateFarmerStats(allProducts) {
+            const statsEl = document.getElementById('farmer-stats');
+            const purchases = getPurchases();
+            const productIds = new Set(allProducts.map(p => p.id));
+            const sales = purchases.filter(p => productIds.has(p.product_id));
+
+            const totalSalesAmount = sales.reduce((sum, p) => sum + Number(p.total || 0), 0);
+            const totalUnitsSold = sales.reduce((sum, p) => sum + Number(p.quantity || 0), 0);
+
+            statsEl.innerHTML = `
+                <div class="farmer-stats-card">
+                    <div class="farmer-stat">
+                        <span class="farmer-stat-label">Total Sales</span>
+                        <span class="farmer-stat-value">₹${totalSalesAmount.toFixed(2)}</span>
+                    </div>
+                    <div class="farmer-stat">
+                        <span class="farmer-stat-label">Units Sold</span>
+                        <span class="farmer-stat-value">${totalUnitsSold} kg</span>
+                    </div>
+                    <div class="farmer-stat">
+                        <span class="farmer-stat-label">Active Products</span>
+                        <span class="farmer-stat-value">${allProducts.length}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load products from server and then render
+        async function initPage() {
+            await loadProductsFromServer();
+            loadProducts();
+        }
+        initPage();
+    </script>
+</body>
+</html>
+

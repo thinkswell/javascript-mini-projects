@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenzy - Home</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h1>🌱 Greenzy</h1>
+            </div>
+            <div class="nav-menu">
+                <span class="nav-user" id="nav-username">Welcome!</span>
+                <a href="home.html" class="nav-link active">Home</a>
+                <a href="cart.html" class="nav-link">Cart</a>
+                <a href="#" class="nav-link" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="home-container">
+            <div class="hero-section animated-slide-down">
+                <h1>🌱 Fresh Products Direct from Farmers</h1>
+                <p>Support local farmers and enjoy fresh, organic products</p>
+            </div>
+            
+            <div class="products-section">
+                <h2 class="section-title animated-fade-in">Our Products</h2>
+                <div id="category-filters" class="category-filters animated-fade-in">
+                    <!-- Category filter buttons will be loaded here -->
+                </div>
+                <div id="products-grid">
+                    <!-- Products by category will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Greenzy - Direct from Farmers. All rights reserved.</p>
+    </footer>
+
+    <div class="notification" id="notification"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Check if user is logged in
+        if (!localStorage.getItem('currentUser') || localStorage.getItem('userType') === 'farmer') {
+            window.location.href = 'index.html';
+        }
+
+        // Display username
+        const currentUser = localStorage.getItem('currentUser');
+        if (currentUser) {
+            document.getElementById('nav-username').textContent = `Welcome, ${currentUser}!`;
+        }
+
+        function renderProductsByCategory(activeCategory = 'All') {
+            const products = getProducts();
+            const productsGrid = document.getElementById('products-grid');
+
+            if (!products || products.length === 0) {
+                productsGrid.innerHTML = '<p style="text-align: center; color: white; font-size: 1.2rem;">No products available. Check back later!</p>';
+                return;
+            }
+
+            const categories = ['All', ...new Set(products.map(p => p.category || 'Other'))];
+            const filtersContainer = document.getElementById('category-filters');
+            filtersContainer.innerHTML = categories.map(cat => `
+                <button class="btn category-chip ${cat === activeCategory ? 'category-chip-active' : ''}" onclick="filterCategory('${cat}')">
+                    ${cat}
+                </button>
+            `).join('');
+
+            const filtered = activeCategory === 'All' ? products : products.filter(p => p.category === activeCategory);
+
+            const allReviews = getReviews();
+
+            productsGrid.innerHTML = categories
+                .filter(cat => cat === 'All' ? false : filtered.some(p => p.category === cat))
+                .map(category => {
+                    const items = products.filter(p => (activeCategory === 'All' ? p.category === category : p.category === activeCategory));
+                    if (items.length === 0) return '';
+                    const cards = items.map(product => {
+                        const productReviews = allReviews.filter(r => r.product_id === product.id);
+                        const avgRating = productReviews.length
+                            ? (productReviews.reduce((sum, r) => sum + Number(r.rating || 0), 0) / productReviews.length).toFixed(1)
+                            : null;
+                        return `
+                        <div class="product-card animated-fade-in-up">
+                            <div class="product-image">
+                                ${product.image ? `<img src="${product.image}" alt="${product.name}" loading="lazy" onerror="this.parentElement.innerHTML='🌾';">` : '<div style="font-size: 4rem;">🌾</div>'}
+                            </div>
+                            <div class="product-info">
+                                <h3 class="product-name">${product.name}</h3>
+                                <p class="product-description">${product.description}</p>
+                                <p class="product-farmer">Farmer: ${product.farmer}</p>
+                                <p class="product-category">Category: ${product.category}</p>
+                                ${avgRating ? `<p class="product-rating">⭐ ${avgRating} (${productReviews.length} reviews)</p>` : '<p class="product-rating product-rating-muted">No reviews yet</p>'}
+                                <div class="product-footer">
+                                    <span class="product-price">₹${product.price}</span>
+                            <span class="product-stock">Stock: ${product.stock} ${product.unit || 'kg'}</span>
+                                </div>
+                                ${product.stock > 0 ? `
+                                    <div class="product-actions">
+                                        <input type="number" min="1" max="${product.stock}" value="1" 
+                                            class="quantity-input" id="qty-${product.id}" placeholder="Qty">
+                                        <button class="btn btn-add-cart" onclick="addToCartFromUI('${product.id}', '${product.name}')">
+                                            🛒 Add to Cart
+                                        </button>
+                                    </div>
+                                ` : '<p class="out-of-stock">Out of Stock</p>'}
+                            </div>
+                        </div>
+                    `;
+                    }).join('');
+
+                    return `
+                        <section class="category-section">
+                            <h3 class="category-title">${category}</h3>
+                            <div class="products-grid">
+                                ${cards}
+                            </div>
+                        </section>
+                    `;
+                }).join('');
+        }
+
+        function filterCategory(category) {
+            renderProductsByCategory(category);
+        }
+
+        function addToCartFromUI(productId, productName) {
+            const quantity = parseInt(document.getElementById(`qty-${productId}`).value);
+            const currentUser = localStorage.getItem('currentUser');
+            
+            if (addToCart(productId, quantity, currentUser)) {
+                showNotification(`Added ${productName} to cart. Go to Cart to checkout.`, 'success');
+            } else {
+                showNotification('Failed to add product to cart', 'error');
+            }
+        }
+
+        // Load products from server and then render
+        async function initPage() {
+            await loadProductsFromServer();
+            renderProductsByCategory('All');
+        }
+        initPage();
+    </script>
+</body>
+</html>
+

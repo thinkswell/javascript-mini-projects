@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greenzy - Add Product</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h1>🌱 Greenzy</h1>
+            </div>
+            <div class="nav-menu">
+                <span class="nav-user" id="nav-username">Welcome!</span>
+                <a href="farmer.html" class="nav-link">Dashboard</a>
+                <a href="add-product.html" class="nav-link active">Add Product</a>
+                <a href="#" class="nav-link" onclick="logout()">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="add-product-container">
+            <div class="add-product-header animated-slide-down">
+                <h1>➕ Add New Product</h1>
+                <p>Add fresh products to your inventory</p>
+            </div>
+            
+            <div class="add-product-content animated-fade-in">
+                <form id="add-product-form" class="add-product-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="name">Product Name *</label>
+                            <input type="text" id="name" name="name" class="form-control" required 
+                                   placeholder="e.g., Fresh Tomatoes">
+                        </div>
+                        <div class="form-group">
+                            <label for="category">Category *</label>
+                            <select id="category" name="category" class="form-control" required>
+                                <option value="">Select Category</option>
+                                <option value="Vegetables">Vegetables</option>
+                                <option value="Fruits">Fruits</option>
+                                <option value="Grains">Grains</option>
+                                <option value="Pulses">Pulses</option>
+                                <option value="Spices">Spices</option>
+                                <option value="Dairy">Dairy</option>
+                                <option value="Herbs">Herbs</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description *</label>
+                        <textarea id="description" name="description" class="form-control" required 
+                                  placeholder="Describe your product..." rows="4"></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="price">Price (₹) *</label>
+                            <input type="number" step="0.01" id="price" name="price" class="form-control" required 
+                                   placeholder="0.00" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label for="stock">Stock Quantity *</label>
+                            <input type="number" id="stock" name="stock" class="form-control" required 
+                                   placeholder="0" min="0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="unit">Unit *</label>
+                        <select id="unit" name="unit" class="form-control" required>
+                            <option value="kg" selected>Kilograms (kg)</option>
+                            <option value="g">Grams (g)</option>
+                            <option value="liters">Liters (L)</option>
+                            <option value="ml">Milliliters (ml)</option>
+                            <option value="pieces">Pieces</option>
+                            <option value="packs">Packs</option>
+                            <option value="bunches">Bunches</option>
+                            <option value="units">Units</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="image">Image URL</label>
+                        <input type="text" id="image" name="image" class="form-control" 
+                               placeholder="Paste image URL (optional)">
+                        <small class="form-help">Leave empty to use the default category image.</small>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-large animated-bounce">
+                            ➕ Add Product
+                        </button>
+                        <a href="farmer.html" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2024 Greenzy - Direct from Farmers. All rights reserved.</p>
+    </footer>
+
+    <div class="notification" id="notification"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Check if user is logged in as farmer
+        if (!localStorage.getItem('currentUser') || localStorage.getItem('userType') !== 'farmer') {
+            window.location.href = 'index.html';
+        }
+
+        // Display username
+        const currentUser = localStorage.getItem('currentUser');
+        if (currentUser) {
+            document.getElementById('nav-username').textContent = `Welcome, ${currentUser}!`;
+        }
+
+        // Handle add product form
+        document.getElementById('add-product-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const description = document.getElementById('description').value;
+            const price = document.getElementById('price').value;
+            const category = document.getElementById('category').value;
+            const stock = parseInt(document.getElementById('stock').value);
+            const unit = document.getElementById('unit').value;
+            const image = document.getElementById('image').value;
+            const farmer = localStorage.getItem('currentUser');
+            
+            if (addProduct(name, description, price, farmer, category, stock, unit, image)) {
+                showNotification('Product added successfully! 🎉', 'success');
+                document.getElementById('add-product-form').reset();
+                // Redirect to dashboard after 1 second
+                setTimeout(() => {
+                    window.location.href = 'farmer.html';
+                }, 1500);
+            } else {
+                showNotification('Failed to add product', 'error');
+            }
+        });
+
+    </script>
+</body>
+</html>
+
